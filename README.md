@@ -8,7 +8,45 @@ This is an academic prototype for MSE 343 at the University of Waterloo. It is n
 
 Open `index.html` in any modern browser. Nothing to install.
 
-To show a logo in the top-left corner, add an image named `logo.png` next to `index.html`. Without it, a generic house icon is shown.
+To show a logo in the top-left corner, add an image at `assets/img/logo.png`. Without it, a generic house icon is shown.
+
+## Project structure
+
+```
+index.html                  Page shell. Loads the CSS and the scripts in order.
+css/styles.css              All styles.
+assets/img/                 Listing photos (and an optional logo.png).
+js/
+  icons.js                  Inline SVG icons and the ic() helper.
+  utils.js                  Escaping, money format, avatars, localStorage wrapper.
+  data.js                   Sample listings, housing groups, applicants.
+  state.js                  App state (S), lookups, saving, toast messages.
+  filters.js                Search matching, filters, sorting, filter chips.
+  components.js             Top bar, sidebar, listing card, map and other shared UI.
+  ai.js                     Compare assistant logic (scripted, uses listing data).
+  router.js                 render() and go(): draws the current view.
+  events.js                 All click, input, submit and keyboard handling.
+  main.js                   Starts the app.
+  views/
+    browse.js               Browse page: search, Groups, filters, results.
+    listing-overlay.js      Listing detail overlay.
+    saved.js                Saved Listings and compare selection.
+    compare.js              Comparison table and AI chat.
+    verification.js         Privacy Checkup, ID form, face scan, confirmation.
+    landlord.js             New listing, preview, publish, My Listings.
+    inbox.js                Inbox, application form and lease.
+    modals.js               Pop-up dialogs.
+```
+
+The scripts are plain JavaScript (no framework, no build step) and share one global scope, so they must stay in the order listed in `index.html`.
+
+### Where to make common changes
+
+- **Add or edit a listing:** `js/data.js`
+- **Change colours or spacing:** the variables at the top of `css/styles.css`
+- **Change what the AI says:** `js/ai.js`
+- **Change a screen's layout:** the matching file in `js/views/`
+- **Change what a button does:** find its `data-a` value in `js/events.js`
 
 ## What's in it
 

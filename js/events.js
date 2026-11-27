@@ -1,0 +1,481 @@
+/* Event handling: one delegated click, input, submit and key handler for the whole app. */
+const app = document.getElementById("app"),
+  layer = document.getElementById("layer");
+function onClick(e) {
+  const t = e.target.closest("[data-a]");
+  if (S.pop && !e.target.closest('.pop,.sbox,[data-a="pop"]')) {
+    S.pop = null;
+    if (!t || t.dataset.a === "scrim") {
+      render();
+      return;
+    }
+  }
+  if (!t) return;
+  const a = t.dataset.a,
+    id = t.dataset.id;
+  if (
+    t.tagName === "INPUT" ||
+    t.tagName === "SELECT" ||
+    t.tagName === "FORM" ||
+    t.tagName === "TEXTAREA"
+  )
+    return;
+  switch (a) {
+    case "go":
+      go(t.dataset.v);
+      break;
+    case "dev":
+      dev(t.dataset.w || "This feature");
+      break;
+    case "pop":
+      S.pop = S.pop === t.dataset.p ? null : t.dataset.p;
+      if (S.pop === "filter") S.df = Object.assign({}, S.f);
+      render();
+      break;
+    case "search":
+      runSearch(document.getElementById("q").value);
+      break;
+    case "runq":
+      runSearch(t.dataset.q);
+      break;
+    case "clearrecent":
+      S.recent = [];
+      save();
+      render();
+      break;
+    case "unq":
+      S.q = "";
+      S.applied = "";
+      render();
+      break;
+    case "ungrp":
+      S.groups = S.groups.filter((g) => g !== t.dataset.g);
+      render();
+      break;
+    case "unf": {
+      const k = t.dataset.k,
+        b = blankF();
+      if (k === "price") {
+        S.f.min = "";
+        S.f.max = "";
+      } else if (k === "furn") {
+        S.f.furnYes = false;
+        S.f.furnNo = false;
+      } else S.f[k] = b[k];
+      S.activePreset = "";
+      render();
+      break;
+    }
+    case "clearall":
+      S.f = blankF();
+      S.groups = [];
+      S.q = "";
+      S.applied = "";
+      S.activePreset = "";
+      S.pop = null;
+      render();
+      break;
+    case "step": {
+      const k = t.dataset.k,
+        d = +t.dataset.d;
+      if (k === "lease") {
+        const o = [0, 4, 8, 12];
+        S.df.lease = o[Math.max(0, Math.min(3, o.indexOf(S.df.lease) + d))];
+      } else S.df[k] = Math.max(0, Math.min(5, S.df[k] + d));
+      render();
+      break;
+    }
+    case "apply":
+      S.f = Object.assign({}, S.df);
+      S.pop = null;
+      if (
+        S.activePreset !== "" &&
+        JSON.stringify(S.presets[S.activePreset].f) !== JSON.stringify(S.f)
+      )
+        S.activePreset = "";
+      render();
+      toast(results().length + " listings match your filters.");
+      break;
+    case "resetf":
+      S.df = blankF();
+      S.activePreset = "";
+      render();
+      break;
+    case "savepreset":
+      S.modal = { k: "preset" };
+      render();
+      setTimeout(() => {
+        const p = document.getElementById("presetname");
+        p && p.focus();
+      }, 0);
+      break;
+    case "open": {
+      const x = byId(id);
+      if (!x) break;
+      if (!S.verified && !x.mine) {
+        S.modal = { k: "unverified" };
+        render();
+        break;
+      }
+      S.overlay = { id };
+      S.modal = null;
+      render();
+      break;
+    }
+    case "closeov":
+      S.overlay = null;
+      render();
+      break;
+    case "save": {
+      const i = S.saved.indexOf(id);
+      if (i < 0) {
+        S.saved.push(id);
+        toast("Saved. Find it in Saved Listings.");
+      } else {
+        S.saved.splice(i, 1);
+        toast("Removed from Saved Listings.");
+      }
+      save();
+      render();
+      break;
+    }
+    case "pick": {
+      const i = S.sel.indexOf(id);
+      if (i >= 0) S.sel.splice(i, 1);
+      else if (S.sel.length < 3) S.sel.push(id);
+      else toast("You can compare up to 3 listings at once.");
+      render();
+      break;
+    }
+    case "docompare":
+      if (S.sel.length < 2) break;
+      S.cmp = S.sel.slice();
+      S.chat = [];
+      S.best = null;
+      S.awaitReqs = false;
+      go("compare");
+      break;
+    case "prompts":
+      S.modal = { k: "prompts" };
+      render();
+      break;
+    case "usep":
+      S.modal = null;
+      S.draft = t.dataset.p;
+      render();
+      document.getElementById("chatin").focus();
+      break;
+    case "stop":
+      clearTimeout(busyT);
+      S.busy = false;
+      S.chat.push({ who: "ai", h: "<i>Response stopped.</i>" });
+      render();
+      break;
+    case "closem":
+      S.modal = null;
+      render();
+      break;
+    case "scrim":
+      if (e.target === t) {
+        S.modal = null;
+        render();
+      }
+      break;
+    case "goverify":
+      go("privacy");
+      break;
+    case "snap":
+      S.face = "scan";
+      render();
+      setTimeout(() => {
+        S.face = "done";
+        render();
+      }, 1800);
+      break;
+    case "retake":
+      S.face = "idle";
+      render();
+      break;
+    case "finishverify":
+      S.verified = true;
+      save();
+      S.face = "idle";
+      go("verified");
+      break;
+    case "newlisting":
+      if (!S.verified) {
+        S.modal = { k: "unverified" };
+        render();
+        break;
+      }
+      S.nl = blankNL();
+      S.nlErr = {};
+      go("newl");
+      break;
+    case "addphoto":
+      S.nl.photo = true;
+      S.nlErr.photo = "";
+      render();
+      break;
+    case "savedraft": {
+      const i = S.drafts.findIndex((d) => d.id === S.nl.id);
+      if (i >= 0) S.drafts[i] = Object.assign({}, S.nl);
+      else S.drafts.push(Object.assign({}, S.nl));
+      save();
+      S.modal = { k: "draft" };
+      render();
+      break;
+    }
+    case "draftdone":
+      S.modal = null;
+      S.myTab = "Drafted";
+      go("my");
+      break;
+    case "editdraft":
+      S.nl = Object.assign(
+        {},
+        S.drafts.find((d) => d.id === id),
+      );
+      S.nlErr = {};
+      go("newl");
+      break;
+    case "editlisting": {
+      const x = byId(id);
+      S.nl = x.src
+        ? Object.assign({}, x.src)
+        : Object.assign(blankNL(), {
+            id: x.id,
+            photo: true,
+            type: x.type,
+            price: String(x.price),
+            beds: String(x.beds),
+            bathType: x.privateBath ? "Private" : "Shared",
+            furnished: x.furnished,
+            addr: x.addr,
+            city: x.city,
+            lease: String(x.lease),
+            desc: x.desc,
+            people: "2",
+          });
+      S.overlay = null;
+      S.nlErr = {};
+      go("newl");
+      break;
+    }
+    case "backedit":
+      go("newl");
+      break;
+    case "publish": {
+      const x = nlToListing(S.nl, "Active");
+      const i = S.mine.findIndex((m) => m.id === x.id);
+      if (i >= 0) S.mine[i] = x;
+      else S.mine.unshift(x);
+      S.drafts = S.drafts.filter((d) => d.id !== x.id);
+      save();
+      S.lastPub = x.id;
+      S.nl = null;
+      go("published");
+      break;
+    }
+    case "resetdemo":
+      try {
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith("mh_"))
+          .forEach((k) => localStorage.removeItem(k));
+      } catch (err) {}
+      S.verified = false;
+      S.saved = [];
+      S.mine = MINE0.slice();
+      S.drafts = [];
+      S.recent = ["Apartments in Waterloo", "Apartments in Toronto"];
+      S.thread = null;
+      S.inboxRead = false;
+      S.docs = { app: "Not sent", tour: "No tour scheduled", lease: "Not sent" };
+      S.f = blankF();
+      S.groups = [];
+      S.q = "";
+      S.applied = "";
+      S.verify = { first: "", last: "", dob: "", job: "", phone: "", id: false };
+      go("home");
+      toast("Demo reset.");
+      break;
+    case "mytab":
+      S.myTab = t.dataset.t;
+      render();
+      break;
+    case "applicants":
+      S.modal = { k: "applicants" };
+      render();
+      break;
+    case "viewapp":
+      S.modal = { k: "app", i: +t.dataset.i };
+      render();
+      break;
+    case "sendlease":
+      sendLease(t.dataset.n);
+      break;
+    case "sendapp":
+      S.thread.push({ doc: "Application Form" });
+      S.docs.app = "Sent, waiting for Jason";
+      render();
+      toast("Application form sent to Jason.");
+      setTimeout(() => {
+        S.thread.push(
+          { sys: "Application form completed " + new Date().toLocaleDateString("en-CA") },
+          { t: "I would like to move forward with the unit if it is available" },
+        );
+        S.docs.app = "Completed";
+        if (S.view === "inbox") render();
+      }, 2200);
+      break;
+  }
+}
+app.addEventListener("click", onClick);
+layer.addEventListener("click", onClick);
+function onInput(e) {
+  const t = e.target,
+    a = t.dataset.a;
+  if (!a) return;
+  const discrete = t.type === "checkbox" || t.type === "file" || t.tagName === "SELECT";
+  if (discrete !== (e.type === "change")) return;
+  if (a === "q") {
+    S.q = t.value;
+    if (S.pop !== "recent") {
+      S.pop = "recent";
+      render();
+    }
+  } else if (a === "df") {
+    S.df[t.dataset.k] = t.type === "select-one" ? t.value : t.value.replace(/[^0-9]/g, "");
+    if (t.tagName === "SELECT") render();
+  } else if (a === "dfc") {
+    S.df[t.dataset.k] = t.checked;
+  } else if (a === "grp") {
+    const g = t.value;
+    S.groups = t.checked ? S.groups.concat(g) : S.groups.filter((x) => x !== g);
+    render();
+  } else if (a === "preset") {
+    S.activePreset = t.value;
+    if (t.value !== "") {
+      S.df = Object.assign(blankF(), S.presets[+t.value].f);
+      S.f = Object.assign({}, S.df);
+      toast("Preset applied: " + S.presets[+t.value].name);
+    }
+    render();
+  } else if (a === "draft") {
+    S.draft = t.value;
+  } else if (a === "vf") {
+    S.verify[t.dataset.k] = t.value;
+    if (S.vErr[t.dataset.k]) {
+      S.vErr[t.dataset.k] = "";
+      render();
+    }
+  } else if (a === "idfile") {
+    if (t.files[0]) {
+      S.verify.id = t.files[0].name;
+      S.vErr.id = "";
+      render();
+    }
+  } else if (a === "nf" || a === "nfc") {
+    S.nl[t.dataset.k] = a === "nfc" ? t.checked : t.value;
+    if (S.nlErr[t.dataset.k]) {
+      S.nlErr[t.dataset.k] = "";
+      t.closest(".fld")?.classList.remove("bad");
+      const er = t.closest(".fld")?.querySelector(".err");
+      er && er.remove();
+    }
+    document.getElementById("nlprev").innerHTML = nlPreview();
+  }
+}
+app.addEventListener("input", onInput);
+app.addEventListener("change", onInput);
+layer.addEventListener("input", onInput);
+app.addEventListener("focusin", (e) => {
+  if (e.target.id === "q" && S.pop !== "recent") {
+    S.pop = "recent";
+    render();
+  }
+});
+function onSubmit(e) {
+  const f = e.target,
+    a = f.dataset.a;
+  e.preventDefault();
+  if (a === "chatform") sendChat(document.getElementById("chatin").value);
+  if (a === "presetform") {
+    const n = document.getElementById("presetname").value.trim();
+    if (!n) return;
+    S.presets.push({ name: n, f: Object.assign({}, S.df) });
+    S.activePreset = String(S.presets.length - 1);
+    S.f = Object.assign({}, S.df);
+    save();
+    S.modal = null;
+    S.pop = null;
+    render();
+    toast("Preset saved: " + n);
+  }
+  if (a === "dmform") {
+    const i = document.getElementById("dmin");
+    if (i.value.trim()) {
+      S.thread.push({ me: 1, t: i.value.trim() });
+      i.value = "";
+      render();
+    }
+  }
+  if (a === "verifyform") {
+    const v = S.verify,
+      er = {};
+    if (!v.first.trim()) er.first = "Enter your first name.";
+    if (!v.last.trim()) er.last = "Enter your last name.";
+    if (!v.dob) er.dob = "Enter your date of birth.";
+    if (!v.job) er.job = "Choose an occupation.";
+    if (!/^[\d\s()+-]{10,}$/.test(v.phone))
+      er.phone = "Enter a 10-digit phone number, e.g. 519 555 0123.";
+    if (!v.id) er.id = "Upload a photo of your government ID.";
+    S.vErr = er;
+    if (Object.keys(er).length) {
+      render();
+      const k = Object.keys(er)[0];
+      const el = document.getElementById("v_" + k);
+      el && el.focus();
+    } else {
+      S.face = "idle";
+      go("face");
+    }
+  }
+  if (a === "nlform") {
+    const n = S.nl,
+      er = {};
+    if (!n.photo) er.photo = "Add at least one photo.";
+    if (!n.type) er.type = "Choose a home type.";
+    if (!(+n.price > 0)) er.price = "Enter a monthly price.";
+    if (!n.bathType) er.bathType = "Choose a bathroom type.";
+    if (!n.addr.trim()) er.addr = "Enter the street address.";
+    S.nlErr = er;
+    if (Object.keys(er).length) {
+      render();
+      toast("Fill in the highlighted fields to continue.");
+    } else go("preview");
+  }
+}
+app.addEventListener("submit", onSubmit);
+layer.addEventListener("submit", onSubmit);
+app.addEventListener("keydown", (e) => {
+  if (e.target.id === "q" && e.key === "Enter") {
+    e.preventDefault();
+    runSearch(e.target.value);
+  }
+  if (e.key === "Enter" && e.target.classList.contains("pcard")) {
+    e.target.click();
+  }
+  if (e.key === "Enter" && e.target.classList.contains("upl")) {
+    e.target.querySelector("input").click();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (S.modal) S.modal = null;
+    else if (S.overlay) S.overlay = null;
+    else if (S.pop) S.pop = null;
+    else return;
+    render();
+  }
+});
