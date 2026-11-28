@@ -1,6 +1,6 @@
 # MSE 343 Housing Prototype (Group 1)
 
-A coded, clickable prototype of our redesign of Facebook Marketplace for rental housing. It was built from our Milestone 3 Figma prototypes (vertical and horizontal) as a single HTML page with no build step.
+A coded, clickable prototype of our redesign of Facebook Marketplace for rental housing. It was built from our Milestone 3 Figma prototypes (vertical and horizontal).
 
 This is an academic prototype for MSE 343 at the University of Waterloo. It is not affiliated with Meta. All listings, people and messages are fictional sample data.
 
