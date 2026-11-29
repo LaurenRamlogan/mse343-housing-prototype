@@ -1,9 +1,15 @@
-/* Saved Listings view, including the "select listings to compare" mode. */
+/* Saved Listings view: saved listings grouped by collection. */
+const collItems = (c) => c.items.map(byId).filter(Boolean);
+const nListings = (n) => n + (n === 1 ? " listing" : " listings");
 function vSaved() {
-  const sel = S.view === "select";
-  const items = S.saved.map(byId).filter(Boolean);
-  return `${mobnav()}${sel ? `<div class="banner">${ic("info")}<span>Select 2 or 3 listings to compare</span><button class="btn" style="background:#fff" data-a="go" data-v="saved">Cancel</button></div>` : `<div class="ph-h"><h2>Saved Listings</h2>${items.length >= 2 ? `<button class="btn bs" data-a="go" data-v="select">${ic("compare", 18)} Compare</button>` : ""}</div>`}
- ${items.length ? `<div class="grid">${items.map((x) => (sel ? `<button class="card ${S.sel.includes(x.id) ? "sel" : S.sel.length >= 3 ? "dim" : ""}" data-a="pick" data-id="${x.id}" aria-pressed="${S.sel.includes(x.id)}"><div class="ph" style="background-image:url(${IMG[x.img]})"></div><span class="cbx">${S.sel.includes(x.id) ? ic("check", 16) : ""}</span><div class="bd"><div class="pr">CA ${money(x.price)}</div><div class="t">${esc(x.title)}</div><div class="c">${esc(x.city)}, ON</div></div></button>` : card(x, "nosv"))).join("")}</div>` : `<div class="empty"><b>No saved listings yet</b>Open a listing and tap the bookmark to save it here.<br><br><button class="btn bp" data-a="go" data-v="home">Browse listings</button></div>`}
- ${!sel && items.length === 1 ? '<p class="meta">Save one more listing to start comparing.</p>' : ""}
- ${sel ? `<div class="cmpfoot"><span class="hint">${S.sel.length} of 3 selected${S.sel.length < 2 ? " · pick at least 2" : ""}</span><button class="btn bp big" data-a="docompare" ${S.sel.length < 2 ? "disabled" : ""}>${ic("compare", 22)} Compare</button></div>` : ""}`;
+  const any = S.colls.some((c) => collItems(c).length);
+  return `${mobnav()}<div class="bigtxt"><div class="ph-h"><h2>Saved Listings</h2><button class="btn bs" data-a="newcoll">${ic("plus", 18)} New collection</button></div>
+ ${any ? "" : `<div class="empty" style="margin-bottom:20px"><b>No saved listings yet</b>Open a listing and tap the bookmark to save it to a collection.<br><br><button class="btn bp" data-a="go" data-v="home">Browse listings</button></div>`}
+ ${S.colls
+   .map((c) => {
+     const items = collItems(c);
+     return `<section class="coll" aria-label="${esc(c.name)}"><div class="coll-h"><h3>${collName(c)} <span class="cnt">${nListings(items.length)}</span></h3>${items.length >= 2 ? `<button class="btn bs" data-a="cmpcoll" data-c="${c.id}">${ic("compare", 18)} Compare listings in ${esc(c.name)}</button>` : ""}</div>
+ ${items.length ? `<div class="grid">${items.map((x) => card(x, "nosv")).join("")}</div>${items.length === 1 ? '<p class="meta">Save one more listing here to start comparing.</p>' : ""}` : `<div class="coll-empty">No listings in this collection yet.</div>`}</section>`;
+   })
+   .join("")}</div>`;
 }
