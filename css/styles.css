@@ -1830,3 +1830,123 @@ table.ct {
   margin-right: 5px;
   color: var(--blue);
 }
+
+/* Save to collection popup: collection rows (step 1) and feedback chips (step 2) */
+.crows {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.crow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.crow:hover {
+  background: var(--bg);
+}
+.crow.on {
+  border-color: var(--blue);
+  background: var(--blue2);
+}
+.crow input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--blue);
+}
+.thumbs3.sm {
+  width: 58px;
+}
+.thumbs3.sm i {
+  width: 36px;
+  height: 36px;
+  margin-left: -14px;
+}
+.thumbs3.sm i:first-child {
+  margin-left: 0;
+}
+.crow.on .thumbs3 i {
+  border-color: var(--blue2);
+}
+.crow-t {
+  flex: 1;
+  min-width: 0;
+}
+.crow-t b {
+  display: block;
+}
+.crow-t small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.sug {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0a3d91;
+  background: #fff;
+  border: 1px solid #b9d2ff;
+  border-radius: 10px;
+  padding: 2px 8px;
+}
+.mfoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fbdone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #1e6b0f;
+  background: #e9f7e5;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0 40px 14px 0;
+}
+.fbdone .spark {
+  margin-right: 2px;
+}
+.fbsec h4 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+.fbchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fbchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #bbb;
+  border-radius: 17px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fbchip:hover {
+  background: var(--bg);
+}
+.fbchip.on {
+  background: var(--blue2);
+  border-color: var(--blue);
+  color: #0a3d91;
+}
+@media (max-width: 760px) {
+  .modal .mfoot .btn {
+    flex: 1;
+    height: 42px;
+    white-space: nowrap;
+  }
+}

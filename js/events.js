@@ -127,10 +127,88 @@ function onClick(e) {
       S.overlay = null;
       render();
       break;
-    case "save":
-      S.modal = { k: "savecoll", id };
+    case "save": {
+      // Already saved: start from its collections. New save: start from the suggested one.
+      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id);
+      S.modal = {
+        k: "savecoll",
+        step: "pick",
+        id,
+        picks: cur.length ? cur : [suggestColl(byId(id)).id],
+        likes: [],
+        wishes: [],
+        text: "",
+      };
       render();
       break;
+    }
+    case "savecolls": {
+      const m = S.modal,
+        added = [],
+        removed = [];
+      S.colls.forEach((c) => {
+        const has = c.items.includes(m.id),
+          want = m.picks.includes(c.id);
+        if (want && !has) {
+          c.items.push(m.id);
+          added.push(c);
+        }
+        if (!want && has) {
+          c.items = c.items.filter((x) => x !== m.id);
+          delete c.notes[m.id];
+          removed.push(c);
+        }
+      });
+      save();
+      const ais = m.picks.map(coll).filter((c) => c.ai);
+      if (ais.length) {
+        // Feedback step. Start from any note already left in one of these collections.
+        const n = ais.map((c) => c.notes[m.id]).find(Boolean);
+        if (n) Object.assign(m, { likes: n.likes.slice(), wishes: n.wishes.slice(), text: n.text });
+        m.step = "fb";
+        render();
+        document.querySelector(".modal .fbchip")?.focus();
+      } else {
+        S.modal = null;
+        render();
+        toast(
+          added.length
+            ? "Saved to " + added.map((c) => c.name).join(" and ") + "."
+            : removed.length
+              ? "Removed from " + removed.map((c) => c.name).join(" and ") + "."
+              : "No changes.",
+        );
+      }
+      break;
+    }
+    case "fbchip": {
+      const l = S.modal[t.dataset.g],
+        k = t.dataset.k,
+        i = l.indexOf(k);
+      if (i >= 0) l.splice(i, 1);
+      else l.push(k);
+      render();
+      document.querySelector(`.modal [data-g="${t.dataset.g}"][data-k="${k}"]`)?.focus();
+      break;
+    }
+    case "skipfb":
+      S.modal = null;
+      render();
+      toast("Saved without feedback.");
+      break;
+    case "savefb": {
+      const m = S.modal,
+        ais = m.picks.map(coll).filter((c) => c.ai);
+      ais.forEach(
+        (c) =>
+          (c.notes[m.id] = { likes: m.likes.slice(), wishes: m.wishes.slice(), text: m.text.trim() }),
+      );
+      save();
+      S.modal = null;
+      render();
+      toast("Feedback saved. Your agent will use it to find better matches.");
+      break;
+    }
     case "addcoll":
       S.modal.adding = true;
       render();
@@ -360,14 +438,26 @@ function onInput(e) {
   if (!a) return;
   const discrete = t.type === "checkbox" || t.type === "file" || t.tagName === "SELECT";
   if (discrete !== (e.type === "change")) return;
-  if (a === "togcoll") {
-    const c = coll(t.dataset.c),
-      id = t.dataset.id;
-    if (t.checked) c.items.push(id);
-    else c.items = c.items.filter((x) => x !== id);
-    save();
+  if (a === "pickcoll") {
+    const p = S.modal.picks,
+      c = t.dataset.c;
+    S.modal.picks = t.checked ? p.concat(c) : p.filter((x) => x !== c);
     render();
-    toast((t.checked ? "Saved to " : "Removed from ") + c.name + ".");
+  } else if (a === "fbtext") {
+    const m = S.modal;
+    m.text = t.value;
+    // Update the button without re-rendering, so typing isn't interrupted.
+    const b = document.querySelector('[data-a="savefb"]');
+    if (b) {
+      const none = !m.likes.length && !m.wishes.length && !m.text.trim();
+      if (none) {
+        b.setAttribute("aria-disabled", "true");
+        b.dataset.tip = "Pick a chip or write a comment, or press Skip.";
+      } else {
+        b.removeAttribute("aria-disabled");
+        delete b.dataset.tip;
+      }
+    }
   } else if (a === "q") {
     S.q = t.value;
     if (S.pop !== "recent") {
@@ -445,10 +535,11 @@ function onSubmit(e) {
       items: [],
     };
     S.colls.push(c);
+    c.notes = {};
     if (S.modal.k === "savecoll") {
-      c.items.push(S.modal.id);
+      // Select the new collection; it is saved when the user presses Save.
+      S.modal.picks.push(c.id);
       S.modal.adding = false;
-      toast("Saved to " + n + ".");
     } else {
       S.modal = null;
       toast("Collection created: " + n);

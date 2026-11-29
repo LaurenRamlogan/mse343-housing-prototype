@@ -11,10 +11,11 @@ const blankF = () => ({
   furnNo: false,
 });
 // Saved listings live in collections. A listing can be in more than one collection.
+// AI collections also keep feedback per listing: notes[listingId] = { likes, wishes, text }.
 const COLLS0 = () => [
-  { id: "general", name: "General", items: [] },
-  { id: "waterloo-2027", name: "Waterloo 2027", ai: true, items: [] },
-  { id: "vancouver", name: "Vancouver", ai: true, items: [] },
+  { id: "general", name: "General", items: [], notes: {} },
+  { id: "waterloo-2027", name: "Waterloo 2027", ai: true, items: [], notes: {} },
+  { id: "vancouver", name: "Vancouver", ai: true, items: [], notes: {} },
 ];
 function loadColls() {
   const c = store.get("colls", null);
@@ -23,6 +24,7 @@ function loadColls() {
     c.forEach((x) => {
       const d = COLLS0().find((k) => k.id === x.id);
       if (x.ai === undefined) x.ai = !!(d && d.ai);
+      if (!x.notes) x.notes = {};
     });
     return c;
   }
@@ -79,6 +81,29 @@ const coll = (cid) => S.colls.find((c) => c.id === cid);
 const collName = (c) =>
   (c.ai ? `<span class="spark" role="img" aria-label="AI collection">${ic("sparkle", 21)}</span>` : "") +
   esc(c.name);
+// Collection to pre-select when saving: an AI collection named after the listing's city, else General.
+const suggestColl = (x) =>
+  S.colls.find((c) => c.ai && c.name.toLowerCase().includes(x.city.toLowerCase())) || coll("general");
+// Feedback chips for AI collections. Likes show only features the listing has; wishes only ones it lacks.
+const FB_LIKES = [
+  ["location", "pin", "Location", () => true],
+  ["price", "tag", "Price", () => true],
+  ["laundry", "washer", "In-unit laundry", (x) => x.washer],
+  ["furnished", "sofa", "Furnished", (x) => x.furnished],
+  ["transit", "bus", "Transit", (x) => x.transit >= 70],
+  ["parking", "car", "Parking", (x) => x.parking],
+  ["bath", "bath", "Private bath", (x) => x.privateBath],
+  ["kitchen", "kitchen", "Full kitchen", (x) => x.kitchen],
+];
+const FB_WISHES = [
+  ["cheaper", "Cheaper", () => true],
+  ["closer", "Closer to campus", (x) => x.dist > 2],
+  ["shorter", "Shorter lease", (x) => x.lease > 8],
+  ["parking", "Has parking", (x) => !x.parking],
+  ["laundry", "Has laundry", (x) => !x.washer],
+  ["furnished", "Furnished", (x) => !x.furnished],
+  ["bath", "Private bath", (x) => !x.privateBath],
+];
 const isSaved = (id) => S.colls.some((c) => c.items.includes(id));
 const save = () => {
   store.set("colls", S.colls);

@@ -2,6 +2,43 @@
 // Name field for a new collection (used on its own and inside "Save to collection").
 const collForm = () =>
   `<form data-a="collform" style="margin-top:8px"><label class="fld"><span>Collection name</span><input id="collname" placeholder="e.g. Toronto Fall 2027" maxlength="40" required></label><label class="chk" style="padding-left:0"><input type="checkbox" id="collai"><span><span class="spark">${ic("sparkle", 21)}</span>Make this an AI collection</span></label><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn bs" data-a="${S.modal.k === "savecoll" ? "canceladd" : "closem"}">Cancel</button><button class="btn bp">Create</button></div></form>`;
+// Save to collection, step 1: choose collections. Nothing is saved until Save is pressed.
+function savePick(m) {
+  const x = byId(m.id),
+    sug = suggestColl(x),
+    was = S.colls.some((c) => c.items.includes(m.id));
+  const row = (c) => {
+    const its = collItems(c),
+      on = m.picks.includes(c.id);
+    return `<label class="crow ${on ? "on" : ""}"><input type="checkbox" data-a="pickcoll" data-c="${c.id}" ${on ? "checked" : ""}><span class="thumbs3 sm">${its
+      .slice(0, 2)
+      .map((y) => `<i style="background-image:url(${IMG[y.img]})"></i>`)
+      .join("")}${its.length ? "" : `<i class="none">${ic("bookmark", 16)}</i>`}</span><span class="crow-t"><b>${collName(c)}</b><small>${nListings(its.length)}${c.ai ? " · AI learns from your feedback" : ""}</small></span>${!was && c.id === sug.id ? '<span class="sug">Suggested</span>' : ""}</label>`;
+  };
+  const none = !m.picks.length && !was;
+  return `<h3>Save to collection</h3><p class="meta">Choose one or more collections for ${esc(x.title)}.</p><div class="crows">${S.colls.map(row).join("")}</div>
+ ${m.adding ? collForm() : `<button class="chk" style="width:100%;color:var(--blue);font-weight:600" data-a="addcoll">${ic("plus", 18)} New collection</button>`}
+ <div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bp" data-a="savecolls" ${off(none, "Choose at least one collection.")}>${was ? "Save changes" : "Save"}</button></div>`;
+}
+// Save to collection, step 2 (AI collections only): tell the agent what you like and what you'd change.
+function saveFeedback(m) {
+  const x = byId(m.id),
+    ais = m.picks.map(coll).filter((c) => c && c.ai);
+  const chip = (g, k, label, icon) => {
+    const on = m[g].includes(k);
+    return `<button class="fbchip ${on ? "on" : ""}" data-a="fbchip" data-g="${g}" data-k="${k}" aria-pressed="${on}">${on ? ic("check", 16) : icon ? ic(icon, 16) : ic("plus", 16)}${esc(label)}</button>`;
+  };
+  const likes = FB_LIKES.filter((f) => f[3](x)),
+    wishes = FB_WISHES.filter((f) => f[2](x));
+  const any = m.likes.length || m.wishes.length || m.text.trim();
+  return `<div class="fbdone">${ic("check", 18)}<span>Saved to ${ais.map(collName).join(" and ")}</span></div>
+ <h3><span class="spark">${ic("sparkle", 22)}</span>Help your agent find more like this</h3>
+ <div class="fbsec"><h4 id="fb_l">What do you like about this listing?</h4><div class="fbchips" role="group" aria-labelledby="fb_l">${likes.map((f) => chip("likes", f[0], f[2], f[1])).join("")}</div></div>
+ <div class="fbsec"><h4 id="fb_w">Anything you'd change?</h4><div class="fbchips" role="group" aria-labelledby="fb_w">${wishes.map((f) => chip("wishes", f[0], f[1])).join("")}</div></div>
+ <label class="fld"><span>Comments (optional)</span><textarea id="fbtext" data-a="fbtext" maxlength="300" placeholder="Anything you like or don't like? e.g. Love the big windows, but the bedroom is a bit small">${esc(m.text)}</textarea></label>
+ <div class="mfoot"><button class="btn" style="color:var(--blue)" data-a="skipfb">Skip</button><button class="btn bp" data-a="savefb" ${off(!any, "Pick a chip or write a comment, or press Skip.")}>Save with feedback</button></div>
+ <p class="meta" style="margin-bottom:0">Your agent uses this to improve your results. You can edit it anytime in Saved.</p>`;
+}
 function modal() {
   const m = S.modal;
   if (!m) return "";
@@ -12,10 +49,7 @@ function modal() {
     b = `<h3>${ic("info")} Sample Prompts</h3>${["Can you determine which listing best aligns with my requirements?", "Can you recommend a valid price range for this region?", "Which of these listings have an in-unit washer & dryer?"].map((p) => `<button class="pq" data-a="usep" data-p="${esc(p)}">${esc(p)}</button>`).join("")}`;
   if (m.k === "preset")
     b = `<form data-a="presetform"><h3>Save new preset</h3><label class="fld"><span>Preset name</span><input id="presetname" placeholder="e.g. Furnished near UW" required></label><p class="meta">Saves the filters you've set so you can reapply them in one click.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn bs" data-a="closem">Cancel</button><button class="btn bp">Save preset</button></div></form>`;
-  if (m.k === "savecoll")
-    b = `<h3>Save to collection</h3><p class="meta">Choose one or more collections.</p>${S.colls.map((c) => `<label class="chk"><input type="checkbox" id="cc_${c.id}" data-a="togcoll" data-c="${c.id}" data-id="${m.id}" ${c.items.includes(m.id) ? "checked" : ""}><span style="flex:1">${collName(c)}</span><small class="meta" style="margin:0">${nListings(collItems(c).length)}</small></label>`).join("")}
- ${m.adding ? collForm() : `<button class="chk" style="width:100%;color:var(--blue);font-weight:600" data-a="addcoll">${ic("plus", 18)} New collection</button>`}
- <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn bp" data-a="closem">Done</button></div>`;
+  if (m.k === "savecoll") b = m.step === "fb" ? saveFeedback(m) : savePick(m);
   if (m.k === "newcoll") b = `<h3>New collection</h3>${collForm()}`;
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;
