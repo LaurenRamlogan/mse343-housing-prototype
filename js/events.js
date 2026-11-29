@@ -213,20 +213,70 @@ function onClick(e) {
       break;
     case "unpref": {
       const c = coll(t.dataset.c),
-        p = collPrefs(c).find((q) => q.t === t.dataset.t);
-      S.undoPref = { c: c.id, notes: JSON.parse(JSON.stringify(c.notes)) };
-      dropPref(c, t.dataset.t);
+        k = t.dataset.t,
+        p = collPrefs(c).find((q) => q.t === k),
+        n = c.added.find((a) => a.t === k);
+      S.undoPref = {
+        c: c.id,
+        notes: JSON.parse(JSON.stringify(c.notes)),
+        added: JSON.parse(JSON.stringify(c.added)),
+      };
+      // Remove it whether it was learned from feedback, added by you, or both.
+      c.added = c.added.filter((a) => a.t !== k && !(p && a.label === p.label));
+      dropPref(c, k);
       save();
+      S.flash = null;
       render();
-      toast(`Removed. Your agent won't look for "${p ? p.label : "that"}".`, {
-        label: "Undo",
-        a: "undopref",
-      });
+      toast(
+        n && n.text
+          ? "Note removed from your agent."
+          : `Removed. Your agent won't look for "${p ? p.label : "that"}".`,
+        { label: "Undo", a: "undopref" },
+      );
       break;
     }
+    case "addpref":
+      S.modal = { k: "addpref", c: t.dataset.c, picks: [], budget: "", text: "" };
+      render();
+      document.querySelector(".modal .fbchip, #apbudget")?.focus();
+      break;
+    case "apchip": {
+      const m = S.modal,
+        k = t.dataset.k;
+      m.picks = m.picks.includes(k) ? m.picks.filter((x) => x !== k) : m.picks.concat(k);
+      render();
+      document.querySelector(`.modal [data-k="${k}"]`)?.focus();
+      break;
+    }
+    case "apsave": {
+      const m = S.modal,
+        c = coll(m.c),
+        add = [];
+      m.picks.forEach((k) => add.push({ t: "m:" + k, label: ADD_OPTS.find((o) => o[0] === k)[1] }));
+      if (+m.budget > 0) {
+        c.added = c.added.filter((a) => a.t !== "m:budget");
+        add.push({ t: "m:budget", label: `Under ${money(+m.budget)}/month` });
+      }
+      if (m.text.trim()) add.push({ t: "note:" + Date.now(), text: m.text.trim() });
+      c.added.push(...add);
+      save();
+      // Briefly highlight what was just added.
+      S.flash = add.map((a) => a.label || a.text);
+      S.modal = null;
+      render();
+      if (S.view === "saved") document.getElementById("coll_" + c.id)?.scrollIntoView({ block: "start" });
+      toast("Added. Your agent will use this to find listings for " + c.name + ".");
+      setTimeout(() => (S.flash = null), 2500);
+      break;
+    }
+    case "agentpage":
+      S.agentColl = t.dataset.c;
+      go("agent");
+      break;
     case "undopref": {
       const u = S.undoPref;
       if (!u) break;
+      coll(u.c).added = u.added;
       coll(u.c).notes = u.notes;
       S.undoPref = null;
       save();
@@ -512,6 +562,22 @@ function onInput(e) {
       c = t.dataset.c;
     S.modal.picks = t.checked ? p.concat(c) : p.filter((x) => x !== c);
     render();
+  } else if (a === "apbudget" || a === "aptext") {
+    const m = S.modal;
+    if (a === "apbudget") {
+      t.value = t.value.replace(/[^0-9]/g, "");
+      m.budget = t.value;
+    } else m.text = t.value;
+    const b = document.querySelector('[data-a="apsave"]');
+    if (b) {
+      if (apAny(m)) {
+        b.removeAttribute("aria-disabled");
+        delete b.dataset.tip;
+      } else {
+        b.setAttribute("aria-disabled", "true");
+        b.dataset.tip = "Pick something, enter a budget or write a note.";
+      }
+    }
   } else if (a === "fbtext") {
     const m = S.modal;
     m.text = t.value;

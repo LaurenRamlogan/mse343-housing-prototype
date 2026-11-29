@@ -2192,3 +2192,100 @@ table.ct {
 .mfoot.mc {
   justify-content: center;
 }
+/* Agent panel: Add and See details */
+.agent-a {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.agent-a .btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.apref.q {
+  font-weight: 500;
+  font-style: italic;
+  background: #fff;
+  border: 1px solid #b9d2ff;
+}
+.apref.new {
+  animation: prefnew 2.4s ease-out;
+}
+@keyframes prefnew {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px var(--blue);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apref.new {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--blue);
+  }
+}
+/* Agent details page */
+.apanel {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.apanel h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+.apanel .cnt {
+  color: var(--mut);
+  font-size: 15px;
+  font-weight: 400;
+}
+.arows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.arow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--soft);
+}
+.arow:first-child {
+  border-top: 0;
+}
+.arow > div {
+  flex: 1;
+  min-width: 0;
+}
+.arow b,
+.arow small {
+  display: block;
+}
+.arow small {
+  color: var(--mut);
+  font-size: 14px;
+}
+.arow .btn {
+  flex: none;
+}
+.apanel .grid {
+  margin-top: 4px;
+}
+@media (max-width: 760px) {
+  .agent-h {
+    flex-wrap: wrap;
+  }
+  .agent-a {
+    margin: 8px 0 0;
+    width: 100%;
+  }
+  .arow .btn {
+    padding: 0 10px;
+  }
+}

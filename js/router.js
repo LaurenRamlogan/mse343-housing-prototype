@@ -1,5 +1,5 @@
 /* render() draws the current view; go() switches views; shared actions like search and send lease. */
-const MARKET = ["home", "saved", "select", "compare", "my"];
+const MARKET = ["home", "saved", "agent", "select", "compare", "my"];
 function render() {
   hideTip();
   const ae = document.activeElement,
@@ -7,7 +7,7 @@ function render() {
     pos = ae && ae.selectionStart;
   let body;
   if (MARKET.includes(S.view))
-    body = `<div class="wrap">${sidebar()}<main class="main">${S.view === "home" ? vHome() : S.view === "compare" ? vCompare() : S.view === "my" ? vMy() : S.view === "select" ? vSelect() : vSaved()}</main></div>`;
+    body = `<div class="wrap">${sidebar()}<main class="main">${S.view === "home" ? vHome() : S.view === "compare" ? vCompare() : S.view === "my" ? vMy() : S.view === "select" ? vSelect() : S.view === "agent" ? vAgent() : vSaved()}</main></div>`;
   else
     body = {
       privacy: vPrivacy,

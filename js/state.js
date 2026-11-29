@@ -11,11 +11,12 @@ const blankF = () => ({
   furnNo: false,
 });
 // Saved listings live in collections. A listing can be in more than one collection.
-// AI collections also keep feedback per listing: notes[listingId] = { likes, wishes, text }.
+// AI collections also keep feedback per listing: notes[listingId] = { likes, wishes, text },
+// and things you tell the agent directly: added = [{ t, label }] or [{ t, text }].
 const COLLS0 = () => [
-  { id: "general", name: "General", items: [], notes: {} },
-  { id: "waterloo-2027", name: "Waterloo 2027", ai: true, items: [], notes: {} },
-  { id: "vancouver", name: "Vancouver", ai: true, items: [], notes: {} },
+  { id: "general", name: "General", items: [], notes: {}, added: [] },
+  { id: "waterloo-2027", name: "Waterloo 2027", ai: true, items: [], notes: {}, added: [] },
+  { id: "vancouver", name: "Vancouver", ai: true, items: [], notes: {}, added: [] },
 ];
 function loadColls() {
   const c = store.get("colls", null);
@@ -25,6 +26,7 @@ function loadColls() {
       const d = COLLS0().find((k) => k.id === x.id);
       if (x.ai === undefined) x.ai = !!(d && d.ai);
       if (!x.notes) x.notes = {};
+      if (!x.added) x.added = [];
     });
     return c;
   }
@@ -161,13 +163,40 @@ function prefTopics(entries) {
   };
   return order.map((t) => ({ t, label: lab(T[t]), from: T[t].from }));
 }
-// Everything the agent has learned in one AI collection, from feedback on listings still in it.
-const collPrefs = (c) =>
-  prefTopics(
+// Everything the agent looks for in one AI collection: learned from feedback on listings still
+// in it, plus preferences you added yourself. Same label shows once. [{ t, label, from, you }]
+function collPrefs(c) {
+  const ps = prefTopics(
     c.items
       .filter((id) => c.notes[id] && byId(id))
       .map((id) => ({ x: byId(id), n: c.notes[id] })),
-  );
+  ).map((p) => Object.assign(p, { you: false }));
+  c.added
+    .filter((a) => a.label)
+    .forEach((a) => {
+      const same = ps.find((p) => p.label === a.label);
+      if (same) same.you = true;
+      else ps.push({ t: a.t, label: a.label, from: [], you: true });
+    });
+  return ps;
+}
+// Where a preference came from, in words.
+function prefSrc(p) {
+  const t = p.from.map((id) => byId(id).title);
+  const fb = t.length ? "from your feedback on " + t[0] + (t.length > 1 ? ` and ${t.length - 1} more` : "") : "";
+  return p.you ? "Added by you" + (fb ? " and " + fb : "") : fb[0].toUpperCase() + fb.slice(1);
+}
+// Preferences you can add yourself (besides a budget and free text).
+const ADD_OPTS = [
+  ["near", "Within 2 km of campus"],
+  ["laundry", "In-unit laundry"],
+  ["furnished", "Furnished"],
+  ["parking", "Parking"],
+  ["bath", "Private bathroom"],
+  ["kitchen", "Full kitchen"],
+  ["transit", "Good transit nearby"],
+  ["short", "Lease 8 months or less"],
+];
 // Remove one learned preference: take the matching chips out of every note in the collection.
 function dropPref(c, t) {
   Object.keys(c.notes).forEach((id) => {

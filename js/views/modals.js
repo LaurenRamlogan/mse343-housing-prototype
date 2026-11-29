@@ -63,6 +63,18 @@ function saveDone(m) {
  <div class="fbsum">${prefs.length ? `<div><h4>Your agent will now look for listings with</h4><div class="fbchips">${prefs.map(pill).join("")}</div></div>` : ""}${m.text.trim() ? `<div><h4>Your comment</h4><q>${esc(m.text.trim())}</q></div>` : ""}</div>
  ${foot}`;
 }
+// Add to your agent: pick preferences, set a budget, or write anything else.
+function addPref(m) {
+  const c = coll(m.c),
+    have = collPrefs(c).map((p) => p.label);
+  const opts = ADD_OPTS.filter((o) => !have.includes(o[1]));
+  return `<h3><span class="spark">${ic("sparkle", 22)}</span>Tell your agent what you want</h3><p class="meta">Added to ${collName(c)}. Your agent will use it with your feedback.</p>
+ ${opts.length ? `<div class="fbsec"><h4 id="ap_l">Look for listings with</h4><div class="fbchips" role="group" aria-labelledby="ap_l">${opts.map((o) => { const on = m.picks.includes(o[0]); return `<button class="fbchip ${on ? "on" : ""}" data-a="apchip" data-k="${o[0]}" aria-pressed="${on}">${ic(on ? "check" : "plus", 16)}${esc(o[1])}</button>`; }).join("")}</div></div>` : ""}
+ <label class="fld"><span>Max monthly rent (optional)</span><input id="apbudget" data-a="apbudget" inputmode="numeric" placeholder="e.g. 1100" value="${esc(m.budget)}"></label>
+ <label class="fld"><span>Anything else? (optional)</span><textarea id="aptext" data-a="aptext" maxlength="200" placeholder="e.g. Quiet building, close to a grocery store">${esc(m.text)}</textarea></label>
+ <div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bp" data-a="apsave" ${off(!apAny(m), "Pick something, enter a budget or write a note.")}>Add to agent</button></div>`;
+}
+const apAny = (m) => m.picks.length || +m.budget > 0 || m.text.trim();
 function modal() {
   const m = S.modal;
   if (!m) return "";
@@ -75,6 +87,7 @@ function modal() {
     b = `<form data-a="presetform"><h3>Save new preset</h3><label class="fld"><span>Preset name</span><input id="presetname" placeholder="e.g. Furnished near UW" required></label><p class="meta">Saves the filters you've set so you can reapply them in one click.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn bs" data-a="closem">Cancel</button><button class="btn bp">Save preset</button></div></form>`;
   if (m.k === "savecoll")
     b = m.step === "fb" ? saveFeedback(m) : m.step === "done" ? saveDone(m) : savePick(m);
+  if (m.k === "addpref") b = addPref(m);
   if (m.k === "newcoll") b = `<h3>New collection</h3>${collForm()}`;
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;
