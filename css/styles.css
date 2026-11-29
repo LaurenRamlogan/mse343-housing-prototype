@@ -2189,3 +2189,6 @@ table.ct {
 .fbfor small {
   color: var(--mut);
 }
+.mfoot.mc {
+  justify-content: center;
+}
