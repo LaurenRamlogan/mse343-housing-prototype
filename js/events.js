@@ -147,6 +147,11 @@ function onClick(e) {
       const m = S.modal,
         added = [],
         removed = [];
+      // Remember where the listing was saved (and its feedback) so Undo can put it back.
+      S.undo = {
+        id: m.id,
+        prev: S.colls.map((c) => ({ c: c.id, has: c.items.includes(m.id), note: c.notes[m.id] })),
+      };
       S.colls.forEach((c) => {
         const has = c.items.includes(m.id),
           want = m.picks.includes(c.id);
@@ -177,10 +182,35 @@ function onClick(e) {
             added.length
               ? "Saved to " + added.map((c) => c.name).join(" and ") + "."
               : "Removed from " + removed.map((c) => c.name).join(" and ") + ".",
+            { label: "Undo", a: "undosave" },
           );
       }
       break;
     }
+    case "undosave": {
+      const u = S.undo;
+      if (!u) break;
+      S.colls.forEach((c) => {
+        const p = u.prev.find((q) => q.c === c.id);
+        c.items = c.items.filter((x) => x !== u.id);
+        delete c.notes[u.id];
+        if (p && p.has) c.items.push(u.id);
+        if (p && p.note) c.notes[u.id] = p.note;
+      });
+      S.undo = null;
+      save();
+      S.modal = null;
+      render();
+      toast("Undone. The listing is back the way it was.");
+      break;
+    }
+    case "cmpnow":
+      // Open Compare Listings with this collection chosen and this listing already selected.
+      S.cmpColl = t.dataset.c;
+      go("select");
+      S.sel = [id];
+      render();
+      break;
     case "fbchip": {
       const l = S.modal[t.dataset.g],
         k = t.dataset.k,

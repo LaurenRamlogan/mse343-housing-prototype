@@ -115,10 +115,11 @@ const save = () => {
 };
 
 let toastT;
-function toast(msg) {
+// act = { label, a } adds a button (e.g. Undo) and keeps the toast up longer.
+function toast(msg, act) {
   clearTimeout(toastT);
   const l = document.getElementById("toastbox");
-  l.innerHTML = `<div class="toast" role="status">${ic("info", 18)}<span>${esc(msg)}</span></div>`;
-  toastT = setTimeout(() => (l.innerHTML = ""), 2600);
+  l.innerHTML = `<div class="toast" role="status">${ic("info", 18)}<span>${esc(msg)}</span>${act ? `<button class="tact" data-a="${act.a}">${esc(act.label)}</button>` : ""}</div>`;
+  toastT = setTimeout(() => (l.innerHTML = ""), act ? 6000 : 2600);
 }
 const dev = (what) => toast(what + " is under development in this prototype.");

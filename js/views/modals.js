@@ -36,7 +36,7 @@ function saveFeedback(m) {
   const likes = FB_LIKES.filter((f) => f[3](x)),
     wishes = FB_WISHES.filter((f) => f[2](x));
   const any = m.likes.length || m.wishes.length || m.text.trim();
-  return `<div class="fbdone">${ic("check", 18)}<span>Saved to ${ais.map(collName).join(" and ")}</span></div>
+  return `<div class="fbdone">${ic("check", 18)}<span>Saved to ${ais.map(collName).join(" and ")}</span><button data-a="undosave">Undo</button></div>
  <h3><span class="spark">${ic("sparkle", 22)}</span>Help your agent find more like this</h3>
  <div class="fbsec"><h4 id="fb_l">What do you like about this listing?</h4><div class="fbchips" role="group" aria-labelledby="fb_l">${likes.map((f) => chip("likes", f[0], f[2], f[1])).join("")}</div></div>
  <div class="fbsec"><h4 id="fb_w">Anything you'd change?</h4><div class="fbchips" role="group" aria-labelledby="fb_w">${wishes.map((f) => chip("wishes", f[0], f[1])).join("")}</div></div>
@@ -78,9 +78,14 @@ function saveDone(m) {
   const ais = m.picks.map(coll).filter((c) => c && c.ai),
     prefs = fbPrefs(m);
   const pill = (t) => `<span class="fbpill">${esc(t)}</span>`;
+  // Compare is offered once one of these collections has 2 or more listings.
+  const cc = ais.find((c) => collItems(c).length >= 2);
+  const foot = cc
+    ? `<div class="mfoot"><button class="btn bs" data-a="closem">Done</button><button class="btn bp" data-a="cmpnow" data-c="${cc.id}" data-id="${m.id}" id="fbdonebtn">${ic("compare", 18)} Compare listings in ${esc(cc.name)}</button></div>`
+    : `<p class="meta" style="text-align:center;margin:14px 0 0">Save 1 more listing to ${esc(ais[0].name)} to compare them side by side.</p><div class="mfoot"><button class="btn bp" data-a="closem" id="fbdonebtn">Done</button></div>`;
   return `<div class="fbok"><div class="fbok-ic">${ic("sparkle", 34)}</div><h3>Got it! Your agent is learning</h3><p>Your feedback was added to ${ais.map(collName).join(" and ")}. Your agent will use it to show you listings that fit better.</p></div>
  <div class="fbsum">${prefs.length ? `<div><h4>Your agent will now look for listings with</h4><div class="fbchips">${prefs.map(pill).join("")}</div></div>` : ""}${m.text.trim() ? `<div><h4>Your comment</h4><q>${esc(m.text.trim())}</q></div>` : ""}</div>
- <div class="mfoot"><button class="btn bp" data-a="closem" id="fbdonebtn">Done</button></div>`;
+ ${foot}`;
 }
 function modal() {
   const m = S.modal;

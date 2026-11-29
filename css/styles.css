@@ -2020,3 +2020,81 @@ table.ct {
     animation: none;
   }
 }
+/* Toast action (e.g. Undo) */
+.tact {
+  color: #8ab4ff;
+  font-weight: 700;
+  margin-left: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+.tact:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.fbdone button {
+  margin-left: auto;
+  color: #1e6b0f;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 2px 4px;
+}
+/* Listing page: where it's saved and the way into Compare */
+.svb {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: -6px 0 16px;
+  overflow: hidden;
+}
+.svb-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--blue2);
+  font-weight: 600;
+  font-size: 14px;
+}
+.svb-h > svg {
+  color: var(--blue);
+  fill: var(--blue);
+  flex: none;
+}
+.svb-h span {
+  flex: 1;
+}
+.svb-h button {
+  color: var(--blue);
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.svb-h button:hover {
+  background: #fff;
+}
+.svb-c {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--blue);
+}
+.svb-c > span {
+  flex: 1;
+}
+.svb-c:hover {
+  background: var(--bg);
+}
+.svb-n {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--mut);
+}
+.nw {
+  white-space: nowrap;
+}
