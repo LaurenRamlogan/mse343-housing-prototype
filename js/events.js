@@ -358,6 +358,16 @@ function onClick(e) {
       render();
       break;
     }
+    case "selall": {
+      const all = collItems(coll(S.cmpColl)).map((x) => x.id);
+      S.sel = S.sel.length === all.length ? [] : all;
+      render();
+      break;
+    }
+    case "selnone":
+      S.sel = [];
+      render();
+      break;
     case "docompare":
       if (S.sel.length < 2) break;
       S.cmp = S.sel.slice();

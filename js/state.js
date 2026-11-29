@@ -116,6 +116,16 @@ const FEAT = {
   bath: "Private bathroom",
   kitchen: "Full kitchen",
 };
+const FEAT_T = {
+  laundry: (x) => x.washer,
+  furnished: (x) => x.furnished,
+  transit: (x) => x.transit >= 70,
+  parking: (x) => x.parking,
+  bath: (x) => x.privateBath,
+  kitchen: (x) => x.kitchen,
+  near: (x) => x.dist <= 2,
+  short: (x) => x.lease <= 8,
+};
 function prefTopics(entries) {
   const T = {},
     order = [];
@@ -161,7 +171,24 @@ function prefTopics(entries) {
     if (o.t.startsWith("city:")) return "In " + o.t.slice(5);
     return FEAT[o.t];
   };
-  return order.map((t) => ({ t, label: lab(T[t]), from: T[t].from }));
+  const test = (o) => {
+    const v = o.v;
+    if (o.t === "price") {
+      const u = v.filter((q) => q.under).map((q) => q.p);
+      if (u.length) return (x) => x.price < Math.min(...u);
+      return (x) => x.price <= Math.max(...v.map((q) => q.p));
+    }
+    if (o.t === "near") {
+      const c = v.filter((q) => q.closer).map((q) => q.km);
+      return c.length
+        ? (x) => x.dist < Math.min(...c)
+        : (x) => x.dist <= Math.max(...v.map((q) => q.km));
+    }
+    if (o.t === "shorter") return (x) => x.lease < Math.min(...v.map((q) => q.lease));
+    if (o.t.startsWith("city:")) return (x) => x.city === o.t.slice(5);
+    return FEAT_T[o.t];
+  };
+  return order.map((t) => ({ t, label: lab(T[t]), from: T[t].from, test: test(T[t]) }));
 }
 // Everything the agent looks for in one AI collection: learned from feedback on listings still
 // in it, plus preferences you added yourself. Same label shows once. [{ t, label, from, you }]
@@ -176,7 +203,17 @@ function collPrefs(c) {
     .forEach((a) => {
       const same = ps.find((p) => p.label === a.label);
       if (same) same.you = true;
-      else ps.push({ t: a.t, label: a.label, from: [], you: true });
+      else {
+        const k = a.t.slice(2),
+          cap = +a.label.replace(/[^0-9]/g, "");
+        ps.push({
+          t: a.t,
+          label: a.label,
+          from: [],
+          you: true,
+          test: k === "budget" ? (x) => x.price <= cap : FEAT_T[k],
+        });
+      }
     });
   return ps;
 }
