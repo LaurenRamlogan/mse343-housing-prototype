@@ -1658,7 +1658,8 @@ table.ct {
 }
 .ctiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  /* Wide enough for three thumbnails plus a collection name on one line */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 12px;
   margin-bottom: 8px;
 }
@@ -1717,6 +1718,10 @@ table.ct {
 }
 .ct-t b {
   display: block;
+  /* Keep the sparkle and name on one line; very long names end in "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ct-t small {
   color: var(--mut);
