@@ -211,6 +211,45 @@ function onClick(e) {
       S.sel = [id];
       render();
       break;
+    case "unpref": {
+      const c = coll(t.dataset.c),
+        p = collPrefs(c).find((q) => q.t === t.dataset.t);
+      S.undoPref = { c: c.id, notes: JSON.parse(JSON.stringify(c.notes)) };
+      dropPref(c, t.dataset.t);
+      save();
+      render();
+      toast(`Removed. Your agent won't look for "${p ? p.label : "that"}".`, {
+        label: "Undo",
+        a: "undopref",
+      });
+      break;
+    }
+    case "undopref": {
+      const u = S.undoPref;
+      if (!u) break;
+      coll(u.c).notes = u.notes;
+      S.undoPref = null;
+      save();
+      render();
+      break;
+    }
+    case "editfb": {
+      // Feedback for one collection only, opened from a saved card.
+      const n = coll(t.dataset.c).notes[id] || { likes: [], wishes: [], text: "" };
+      S.modal = {
+        k: "savecoll",
+        step: "fb",
+        edit: true,
+        id,
+        picks: [t.dataset.c],
+        likes: n.likes.slice(),
+        wishes: n.wishes.slice(),
+        text: n.text,
+      };
+      render();
+      document.querySelector(".modal .fbchip")?.focus();
+      break;
+    }
     case "fbchip": {
       const l = S.modal[t.dataset.g],
         k = t.dataset.k,

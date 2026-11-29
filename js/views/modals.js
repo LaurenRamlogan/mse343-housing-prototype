@@ -36,43 +36,19 @@ function saveFeedback(m) {
   const likes = FB_LIKES.filter((f) => f[3](x)),
     wishes = FB_WISHES.filter((f) => f[2](x));
   const any = m.likes.length || m.wishes.length || m.text.trim();
-  return `<div class="fbdone">${ic("check", 18)}<span>Saved to ${ais.map(collName).join(" and ")}</span><button data-a="undosave">Undo</button></div>
+  const top = m.edit
+    ? `<div class="fbfor"><img src="${IMG[x.img]}" alt=""><span><b>${esc(x.title)}</b><small>${money(x.price)}/month · in ${ais.map(collName).join(" and ")}</small></span></div>`
+    : `<div class="fbdone">${ic("check", 18)}<span>Saved to ${ais.map(collName).join(" and ")}</span><button data-a="undosave">Undo</button></div>`;
+  return `${top}
  <h3><span class="spark">${ic("sparkle", 22)}</span>Help your agent find more like this</h3>
  <div class="fbsec"><h4 id="fb_l">What do you like about this listing?</h4><div class="fbchips" role="group" aria-labelledby="fb_l">${likes.map((f) => chip("likes", f[0], f[2], f[1])).join("")}</div></div>
  <div class="fbsec"><h4 id="fb_w">Anything you'd change?</h4><div class="fbchips" role="group" aria-labelledby="fb_w">${wishes.map((f) => chip("wishes", f[0], f[1])).join("")}</div></div>
  <label class="fld"><span>Comments (optional)</span><textarea id="fbtext" data-a="fbtext" maxlength="300" placeholder="Anything you like or don't like? e.g. Love the big windows, but the bedroom is a bit small">${esc(m.text)}</textarea></label>
- <div class="mfoot"><button class="btn" style="color:var(--blue)" data-a="skipfb">Skip</button><button class="btn bp" data-a="savefb" ${off(!any, "Pick a chip or write a comment, or press Skip.")}>Save with feedback</button></div>
- <p class="meta" style="margin-bottom:0">Your agent uses this to improve your results. You can edit it anytime in Saved.</p>`;
+ <div class="mfoot">${m.edit ? `<button class="btn bs" data-a="closem">Cancel</button>` : `<button class="btn" style="color:var(--blue)" data-a="skipfb">Skip</button>`}<button class="btn bp" data-a="savefb" ${off(!any, m.edit ? "Pick a chip or write a comment." : "Pick a chip or write a comment, or press Skip.")}>${m.edit ? "Save feedback" : "Save with feedback"}</button></div>
+ <p class="meta" style="margin-bottom:0">Your agent uses this to improve your results.${m.edit ? "" : " You can edit it anytime in Saved."}</p>`;
 }
-// What the agent will look for, worded from this listing's details (e.g. Price on a $1,200 listing).
-function fbPrefs(m) {
-  const x = byId(m.id),
-    km = Math.max(1, Math.ceil(x.dist)),
-    out = [];
-  const L = {
-    location: x.dist <= 5 ? `Within ${km} km of campus` : `In ${x.city}`,
-    price: `Around ${money(x.price)}/month`,
-    laundry: "In-unit laundry",
-    furnished: "Furnished",
-    transit: "Good transit nearby",
-    parking: "Parking",
-    bath: "Private bathroom",
-    kitchen: "Full kitchen",
-  };
-  const W = {
-    cheaper: `Under ${money(x.price)}/month`,
-    closer: `Closer to campus (under ${km} km)`,
-    shorter: `Lease shorter than ${x.lease} months`,
-    parking: "Parking",
-    laundry: "In-unit laundry",
-    furnished: "Furnished",
-    bath: "Private bathroom",
-  };
-  // Liking the price and wishing it were cheaper means: under this price.
-  m.likes.forEach((k) => (k === "price" && m.wishes.includes("cheaper") ? 0 : out.push(L[k])));
-  m.wishes.forEach((k) => out.push(W[k]));
-  return [...new Set(out)];
-}
+// What the agent will look for from this one listing's feedback.
+const fbPrefs = (m) => prefTopics([{ x: byId(m.id), n: m }]).map((p) => p.label);
 // Save to collection, step 3: confirm in the same popup that the agent took the feedback in.
 function saveDone(m) {
   const ais = m.picks.map(coll).filter((c) => c && c.ai),

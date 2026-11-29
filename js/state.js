@@ -104,6 +104,86 @@ const FB_WISHES = [
   ["furnished", "Furnished", (x) => !x.furnished],
   ["bath", "Private bath", (x) => !x.privateBath],
 ];
+// Turn feedback into what the agent looks for, combined across listings.
+// entries = [{ x: listing, n: note }]. Returns [{ t: topic, label, from: [listing ids] }].
+const FEAT = {
+  laundry: "In-unit laundry",
+  furnished: "Furnished",
+  transit: "Good transit nearby",
+  parking: "Parking",
+  bath: "Private bathroom",
+  kitchen: "Full kitchen",
+};
+function prefTopics(entries) {
+  const T = {},
+    order = [];
+  const add = (t, x, v) => {
+    if (!T[t]) {
+      T[t] = { t, from: [], v: [] };
+      order.push(t);
+    }
+    if (!T[t].from.includes(x.id)) T[t].from.push(x.id);
+    T[t].v.push(v);
+  };
+  entries.forEach(({ x, n }) => {
+    const km = Math.max(1, Math.ceil(x.dist));
+    n.likes.forEach((k) => {
+      if (k === "price") add("price", x, { p: x.price, under: n.wishes.includes("cheaper") });
+      else if (k === "location") x.dist <= 5 ? add("near", x, { km }) : add("city:" + x.city, x, {});
+      else add(k, x, {});
+    });
+    n.wishes.forEach((k) => {
+      if (k === "cheaper") n.likes.includes("price") || add("price", x, { p: x.price, under: true });
+      else if (k === "closer") add("near", x, { km, closer: true });
+      else if (k === "shorter") add("shorter", x, { lease: x.lease });
+      else add(k, x, {});
+    });
+  });
+  const lab = (o) => {
+    const v = o.v;
+    if (o.t === "price") {
+      const u = v.filter((q) => q.under).map((q) => q.p),
+        ps = v.map((q) => q.p);
+      if (u.length) return `Under ${money(Math.min(...u))}/month`;
+      const lo = Math.min(...ps),
+        hi = Math.max(...ps);
+      return lo === hi ? `Around ${money(lo)}/month` : `${money(lo)}–${money(hi)}/month`;
+    }
+    if (o.t === "near") {
+      const c = v.filter((q) => q.closer).map((q) => q.km);
+      return c.length
+        ? `Under ${Math.min(...c)} km from campus`
+        : `Within ${Math.max(...v.map((q) => q.km))} km of campus`;
+    }
+    if (o.t === "shorter") return `Lease shorter than ${Math.min(...v.map((q) => q.lease))} months`;
+    if (o.t.startsWith("city:")) return "In " + o.t.slice(5);
+    return FEAT[o.t];
+  };
+  return order.map((t) => ({ t, label: lab(T[t]), from: T[t].from }));
+}
+// Everything the agent has learned in one AI collection, from feedback on listings still in it.
+const collPrefs = (c) =>
+  prefTopics(
+    c.items
+      .filter((id) => c.notes[id] && byId(id))
+      .map((id) => ({ x: byId(id), n: c.notes[id] })),
+  );
+// Remove one learned preference: take the matching chips out of every note in the collection.
+function dropPref(c, t) {
+  Object.keys(c.notes).forEach((id) => {
+    const n = c.notes[id],
+      x = byId(id);
+    const keep = (k, g) => {
+      if (t === "price") return !(k === "price" || k === "cheaper");
+      if (t === "near") return !((k === "location" && x && x.dist <= 5) || k === "closer");
+      if (t.startsWith("city:")) return !(k === "location" && x && "city:" + x.city === t);
+      if (t === "shorter") return k !== "shorter";
+      return k !== t;
+    };
+    n.likes = n.likes.filter((k) => keep(k, "likes"));
+    n.wishes = n.wishes.filter((k) => keep(k, "wishes"));
+  });
+}
 const isSaved = (id) => S.colls.some((c) => c.items.includes(id));
 const save = () => {
   store.set("colls", S.colls);
