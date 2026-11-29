@@ -81,9 +81,9 @@ const coll = (cid) => S.colls.find((c) => c.id === cid);
 const collName = (c) =>
   (c.ai ? `<span class="spark" role="img" aria-label="AI collection">${ic("sparkle", 21)}</span>` : "") +
   esc(c.name);
-// Collection to pre-select when saving: an AI collection named after the listing's city, else General.
+// Collection to pre-select when saving: an AI collection named after the listing's city, if any.
 const suggestColl = (x) =>
-  S.colls.find((c) => c.ai && c.name.toLowerCase().includes(x.city.toLowerCase())) || coll("general");
+  S.colls.find((c) => c.ai && c.name.toLowerCase().includes(x.city.toLowerCase())) || null;
 // Feedback chips for AI collections. Likes show only features the listing has; wishes only ones it lacks.
 const FB_LIKES = [
   ["location", "pin", "Location", () => true],

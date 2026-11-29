@@ -128,13 +128,14 @@ function onClick(e) {
       render();
       break;
     case "save": {
-      // Already saved: start from its collections. New save: start from the suggested one.
-      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id);
+      // Already saved: start from its collections. New save: start from the suggested one, if any.
+      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id),
+        sug = suggestColl(byId(id));
       S.modal = {
         k: "savecoll",
         step: "pick",
         id,
-        picks: cur.length ? cur : [suggestColl(byId(id)).id],
+        picks: cur.length ? cur : sug ? [sug.id] : [],
         likes: [],
         wishes: [],
         text: "",

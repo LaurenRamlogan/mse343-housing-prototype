@@ -13,7 +13,7 @@ function savePick(m) {
     return `<label class="crow ${on ? "on" : ""}"><input type="checkbox" data-a="pickcoll" data-c="${c.id}" ${on ? "checked" : ""}><span class="thumbs3 sm">${its
       .slice(0, 2)
       .map((y) => `<i style="background-image:url(${IMG[y.img]})"></i>`)
-      .join("")}${its.length ? "" : `<i class="none">${ic("bookmark", 16)}</i>`}</span><span class="crow-t"><b>${collName(c)}</b><small>${nListings(its.length)}${c.ai ? " · AI learns from your feedback" : ""}</small></span>${!was && c.id === sug.id ? '<span class="sug">Suggested</span>' : ""}</label>`;
+      .join("")}${its.length ? "" : `<i class="none">${ic("bookmark", 16)}</i>`}</span><span class="crow-t"><b>${collName(c)}</b><small>${nListings(its.length)}${c.ai ? " · AI learns from your feedback" : ""}</small></span>${!was && sug && c.id === sug.id ? '<span class="sug">Suggested</span>' : ""}</label>`;
   };
   const none = !m.picks.length && !was;
   return `<h3>Save to collection</h3><p class="meta">Choose one or more collections for ${esc(x.title)}.</p><div class="crows">${S.colls.map(row).join("")}</div>
