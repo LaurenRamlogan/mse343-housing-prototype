@@ -2,18 +2,19 @@
 const collItems = (c) => c.items.map(byId).filter(Boolean);
 const nListings = (n) => n + (n === 1 ? " listing" : " listings");
 // "Your agent is looking for": learned and added preferences, each removable, plus Add and details.
-const prefChip = (c, p) =>
-  `<span class="apref ${S.flash && S.flash.includes(p.label) ? "new" : ""}" data-tip="${esc(prefSrc(p))}" tabindex="0">${esc(p.label)}<button data-a="unpref" data-c="${c.id}" data-t="${esc(p.t)}" aria-label="Remove ${esc(p.label)}">${ic("x", 14)}</button></span>`;
-const noteChip = (c, a) =>
-  `<span class="apref q ${S.flash && S.flash.includes(a.text) ? "new" : ""}" data-tip="Added by you" tabindex="0">“${esc(a.text)}”<button data-a="unpref" data-c="${c.id}" data-t="${esc(a.t)}" aria-label="Remove note">${ic("x", 14)}</button></span>`;
+// Compact on the Saved page: the first few preferences only. Editing happens on the details page.
 function agentPanel(c) {
   const ps = collPrefs(c),
-    ns = c.added.filter((a) => a.text);
-  return `<div class="agent"><div class="agent-h"><span class="spark">${ic("sparkle", 20)}</span><b>Your agent is looking for</b><span class="agent-a"><button class="btn bl" data-a="addpref" data-c="${c.id}">${ic("plus", 16)} Add</button><button class="btn bs" data-a="agentpage" data-c="${c.id}">See details ${ic("right", 16)}</button></span></div>${
+    ns = c.added.filter((a) => a.text),
+    show = ps.slice(0, 3),
+    more = ps.length - show.length + ns.length;
+  const chip = (p) =>
+    `<span class="apref sm ${S.flash && S.flash.includes(p.label) ? "new" : ""}">${esc(p.label)}</span>`;
+  return `<div class="agent sm"><span class="agent-t"><span class="spark">${ic("sparkle", 18)}</span><b>Your agent is looking for</b></span>${
     ps.length || ns.length
-      ? `<div class="fbchips">${ps.map((p) => prefChip(c, p)).join("")}${ns.map((a) => noteChip(c, a)).join("")}</div><p class="meta" style="margin:8px 0 0">Learned from your feedback and what you added. Remove anything that's wrong.</p>`
-      : `<p class="meta" style="margin:4px 0 0">Nothing yet. Leave feedback when you save a listing, or add what you're looking for.</p>`
-  }</div>`;
+      ? `<span class="agent-c">${show.map(chip).join("")}${more ? `<button class="amore" data-a="agentpage" data-c="${c.id}">+${more} more</button>` : ""}</span>`
+      : `<span class="agent-c meta" style="margin:0">Nothing yet</span>`
+  }<span class="agent-a"><button class="lnk" data-a="addpref" data-c="${c.id}">${ic("plus", 16)} Add</button><button class="lnk" data-a="agentpage" data-c="${c.id}">View all &amp; edit ${ic("right", 16)}</button></span></div>`;
 }
 // A saved listing, plus your feedback on it when the collection is an AI collection.
 function savedCard(c, x) {

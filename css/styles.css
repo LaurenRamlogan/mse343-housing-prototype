@@ -2289,3 +2289,69 @@ table.ct {
     padding: 0 10px;
   }
 }
+/* Compact agent summary on the Saved page */
+.agent.sm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+}
+.agent-t {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+.agent-c {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.apref.sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.amore {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.amore:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.agent.sm .agent-a {
+  gap: 2px;
+}
+.lnk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.lnk:hover {
+  background: var(--blue2);
+}
+.apref.sm {
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .agent-t,
+  .agent-c {
+    flex-basis: 100%;
+  }
+  .agent.sm .agent-a {
+    margin: 0 0 0 -8px;
+    width: auto;
+  }
+}
