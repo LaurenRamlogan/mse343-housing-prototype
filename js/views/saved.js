@@ -16,19 +16,12 @@ function agentPanel(c) {
       : `<span class="agent-c meta" style="margin:0">Nothing yet</span>`
   }<span class="agent-a"><button class="lnk" data-a="addpref" data-c="${c.id}">${ic("plus", 16)} Add</button><button class="lnk" data-a="agentpage" data-c="${c.id}">View all &amp; edit ${ic("right", 16)}</button></span></div>`;
 }
-// A saved listing, plus your feedback on it when the collection is an AI collection.
+// A saved listing. In AI collections, one button to add or edit your feedback on it.
 function savedCard(c, x) {
   if (!c.ai) return card(x, "nosv");
-  const n = c.notes[x.id];
-  const lab = (list, k, i) => (list.find((f) => f[0] === k) || [])[i];
-  const likes = n ? n.likes.map((k) => lab(FB_LIKES, k, 2)).filter(Boolean) : [],
-    wishes = n ? n.wishes.map((k) => lab(FB_WISHES, k, 1)).filter(Boolean) : [];
-  const has = likes.length || wishes.length || (n && n.text);
-  return `<div class="scard">${card(x, "nosv")}<div class="sfb">${
-    has
-      ? `${likes.length ? `<div><b>Likes:</b> ${esc(likes.join(", "))}</div>` : ""}${wishes.length ? `<div><b>Would change:</b> ${esc(wishes.join(", "))}</div>` : ""}${n.text ? `<q>${esc(n.text)}</q>` : ""}<button data-a="editfb" data-c="${c.id}" data-id="${x.id}">${ic("edit", 14)} Edit feedback</button>`
-      : `<button data-a="editfb" data-c="${c.id}" data-id="${x.id}">${ic("plus", 14)} Add feedback</button>`
-  }</div></div>`;
+  const n = c.notes[x.id],
+    has = n && (n.likes.length || n.wishes.length || n.text);
+  return `<div class="scard">${card(x, "nosv")}<div class="sfb"><button data-a="editfb" data-c="${c.id}" data-id="${x.id}">${has ? `${ic("edit", 14)} Edit feedback` : `${ic("plus", 14)} Add feedback`}</button></div></div>`;
 }
 function vSaved() {
   const any = S.colls.some((c) => collItems(c).length);
