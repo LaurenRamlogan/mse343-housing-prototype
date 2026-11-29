@@ -4,7 +4,7 @@ function overlay() {
   if (!o) return "";
   const x = byId(o.id);
   if (!x) return "";
-  const sv = S.saved.includes(x.id),
+  const sv = isSaved(x.id),
     mine = x.mine;
   return `<div class="ov" role="dialog" aria-modal="true" aria-label="${esc(x.title)}"><div class="ovl"><div class="blur" style="background-image:url(${IMG[x.img]})"></div><button class="close" data-a="closeov" aria-label="Close listing">${ic("x", 22)}</button><button class="nav2" style="left:16px" data-a="dev" data-w="More photos" aria-label="Previous photo">${ic("left", 22)}</button><div class="photo" style="background-image:url(${IMG[x.img]})" role="img" aria-label="Listing photo"></div><button class="nav2" style="right:16px" data-a="dev" data-w="More photos" aria-label="Next photo">${ic("right", 22)}</button><div class="thumbs"><span class="on" style="background-image:url(${IMG[x.img]})"></span><span></span><span></span><span></span></div>
  ${mine ? `<div style="position:absolute;bottom:96px;display:flex;gap:12px"><button class="btn bp big" data-a="applicants" data-id="${x.id}">View Applicants</button><button class="btn big" style="background:#fff" data-a="editlisting" data-id="${x.id}">${ic("edit", 18)} Edit Listing</button></div>` : ""}</div>

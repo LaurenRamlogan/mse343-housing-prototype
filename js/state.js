@@ -10,6 +10,28 @@ const blankF = () => ({
   furnYes: false,
   furnNo: false,
 });
+// Saved listings live in collections. A listing can be in more than one collection.
+const COLLS0 = () => [
+  { id: "general", name: "General", items: [] },
+  { id: "waterloo-2027", name: "Waterloo 2027", ai: true, items: [] },
+  { id: "vancouver", name: "Vancouver", ai: true, items: [] },
+];
+function loadColls() {
+  const c = store.get("colls", null);
+  if (c) {
+    // Collections saved before AI collections existed take the flag from the defaults.
+    c.forEach((x) => {
+      const d = COLLS0().find((k) => k.id === x.id);
+      if (x.ai === undefined) x.ai = !!(d && d.ai);
+    });
+    return c;
+  }
+  // Older saves were one flat list: move them into General.
+  const old = store.get("saved", []);
+  const d = COLLS0();
+  d[0].items = old;
+  return d;
+}
 const S = {
   view: "home",
   verified: store.get("verified", false),
@@ -24,7 +46,8 @@ const S = {
   ]),
   activePreset: "",
   recent: store.get("recent", ["Apartments in Waterloo", "Apartments in Toronto"]),
-  saved: store.get("saved", []),
+  colls: loadColls(),
+  cmpColl: null,
   sel: [],
   cmp: [],
   chat: [],
@@ -39,6 +62,7 @@ const S = {
   myTab: "Posted",
   lastPub: null,
   inboxRead: false,
+  muted: false,
   thread: null,
   docs: { app: "Not sent", tour: "No tour scheduled", lease: "Not sent" },
   verify: { first: "", last: "", dob: "", job: "", phone: "", id: false },
@@ -50,8 +74,14 @@ const byId = (id) =>
   DATA.find((x) => x.id === id) ||
   S.mine.find((x) => x.id === id) ||
   S.drafts.find((x) => x.id === id);
+const coll = (cid) => S.colls.find((c) => c.id === cid);
+// Collection name for display: AI collections get a sparkle in front.
+const collName = (c) =>
+  (c.ai ? `<span class="spark" role="img" aria-label="AI collection">${ic("sparkle", 21)}</span>` : "") +
+  esc(c.name);
+const isSaved = (id) => S.colls.some((c) => c.items.includes(id));
 const save = () => {
-  store.set("saved", S.saved);
+  store.set("colls", S.colls);
   store.set("recent", S.recent);
   store.set("presets", S.presets);
   store.set("mine", S.mine);

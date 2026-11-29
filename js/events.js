@@ -11,6 +11,7 @@ function onClick(e) {
     }
   }
   if (!t) return;
+  if (t.getAttribute("aria-disabled") === "true") return;
   const a = t.dataset.a,
     id = t.dataset.id;
   if (
@@ -126,24 +127,37 @@ function onClick(e) {
       S.overlay = null;
       render();
       break;
-    case "save": {
-      const i = S.saved.indexOf(id);
-      if (i < 0) {
-        S.saved.push(id);
-        toast("Saved. Find it in Saved Listings.");
-      } else {
-        S.saved.splice(i, 1);
-        toast("Removed from Saved Listings.");
-      }
-      save();
+    case "save":
+      S.modal = { k: "savecoll", id };
       render();
       break;
-    }
+    case "addcoll":
+      S.modal.adding = true;
+      render();
+      document.getElementById("collname")?.focus();
+      break;
+    case "canceladd":
+      S.modal.adding = false;
+      render();
+      break;
+    case "newcoll":
+      S.modal = { k: "newcoll" };
+      render();
+      document.getElementById("collname")?.focus();
+      break;
+    case "cmpcoll":
+      if (S.cmpColl !== t.dataset.c) S.sel = [];
+      S.cmpColl = t.dataset.c;
+      if (S.view === "select") render();
+      else {
+        S.sel = [];
+        go("select");
+      }
+      break;
     case "pick": {
       const i = S.sel.indexOf(id);
       if (i >= 0) S.sel.splice(i, 1);
-      else if (S.sel.length < 3) S.sel.push(id);
-      else toast("You can compare up to 3 listings at once.");
+      else S.sel.push(id);
       render();
       break;
     }
@@ -284,12 +298,15 @@ function onClick(e) {
           .forEach((k) => localStorage.removeItem(k));
       } catch (err) {}
       S.verified = false;
-      S.saved = [];
+      S.colls = COLLS0();
+      S.cmpColl = null;
+      S.sel = [];
       S.mine = MINE0.slice();
       S.drafts = [];
       S.recent = ["Apartments in Waterloo", "Apartments in Toronto"];
       S.thread = null;
       S.inboxRead = false;
+      S.muted = false;
       S.docs = { app: "Not sent", tour: "No tour scheduled", lease: "Not sent" };
       S.f = blankF();
       S.groups = [];
@@ -298,6 +315,11 @@ function onClick(e) {
       S.verify = { first: "", last: "", dob: "", job: "", phone: "", id: false };
       go("home");
       toast("Demo reset.");
+      break;
+    case "mute":
+      S.muted = !S.muted;
+      render();
+      toast(S.muted ? "Conversation muted." : "Conversation unmuted.");
       break;
     case "mytab":
       S.myTab = t.dataset.t;
@@ -338,7 +360,15 @@ function onInput(e) {
   if (!a) return;
   const discrete = t.type === "checkbox" || t.type === "file" || t.tagName === "SELECT";
   if (discrete !== (e.type === "change")) return;
-  if (a === "q") {
+  if (a === "togcoll") {
+    const c = coll(t.dataset.c),
+      id = t.dataset.id;
+    if (t.checked) c.items.push(id);
+    else c.items = c.items.filter((x) => x !== id);
+    save();
+    render();
+    toast((t.checked ? "Saved to " : "Removed from ") + c.name + ".");
+  } else if (a === "q") {
     S.q = t.value;
     if (S.pop !== "recent") {
       S.pop = "recent";
@@ -389,6 +419,7 @@ function onInput(e) {
 app.addEventListener("input", onInput);
 app.addEventListener("change", onInput);
 layer.addEventListener("input", onInput);
+layer.addEventListener("change", onInput);
 app.addEventListener("focusin", (e) => {
   if (e.target.id === "q" && S.pop !== "recent") {
     S.pop = "recent";
@@ -400,6 +431,31 @@ function onSubmit(e) {
     a = f.dataset.a;
   e.preventDefault();
   if (a === "chatform") sendChat(document.getElementById("chatin").value);
+  if (a === "collform") {
+    const n = document.getElementById("collname").value.trim();
+    if (!n) return;
+    if (S.colls.some((c) => c.name.toLowerCase() === n.toLowerCase())) {
+      toast("You already have a collection called " + n + ".");
+      return;
+    }
+    const c = {
+      id: "c" + Date.now(),
+      name: n,
+      ai: document.getElementById("collai").checked,
+      items: [],
+    };
+    S.colls.push(c);
+    if (S.modal.k === "savecoll") {
+      c.items.push(S.modal.id);
+      S.modal.adding = false;
+      toast("Saved to " + n + ".");
+    } else {
+      S.modal = null;
+      toast("Collection created: " + n);
+    }
+    save();
+    render();
+  }
   if (a === "presetform") {
     const n = document.getElementById("presetname").value.trim();
     if (!n) return;
