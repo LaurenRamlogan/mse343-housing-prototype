@@ -45,6 +45,7 @@ const navCur = () =>
   ({
     home: "home",
     saved: "saved",
+    agent: "saved",
     select: "select",
     compare: "select",
     my: "my",

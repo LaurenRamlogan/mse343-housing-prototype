@@ -127,10 +127,207 @@ function onClick(e) {
       S.overlay = null;
       render();
       break;
-    case "save":
-      S.modal = { k: "savecoll", id };
+    case "save": {
+      // Already saved: start from its collections. New save: start from the suggested one, if any.
+      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id),
+        sug = suggestColl(byId(id));
+      S.modal = {
+        k: "savecoll",
+        step: "pick",
+        id,
+        picks: cur.length ? cur : sug ? [sug.id] : [],
+        likes: [],
+        wishes: [],
+        text: "",
+      };
       render();
       break;
+    }
+    case "savecolls": {
+      const m = S.modal,
+        added = [],
+        removed = [];
+      // Remember where the listing was saved (and its feedback) so Undo can put it back.
+      S.undo = {
+        id: m.id,
+        prev: S.colls.map((c) => ({ c: c.id, has: c.items.includes(m.id), note: c.notes[m.id] })),
+      };
+      S.colls.forEach((c) => {
+        const has = c.items.includes(m.id),
+          want = m.picks.includes(c.id);
+        if (want && !has) {
+          c.items.push(m.id);
+          added.push(c);
+        }
+        if (!want && has) {
+          c.items = c.items.filter((x) => x !== m.id);
+          delete c.notes[m.id];
+          removed.push(c);
+        }
+      });
+      save();
+      const ais = m.picks.map(coll).filter((c) => c.ai);
+      if (ais.length) {
+        // Feedback step. Start from any note already left in one of these collections.
+        const n = ais.map((c) => c.notes[m.id]).find(Boolean);
+        if (n) Object.assign(m, { likes: n.likes.slice(), wishes: n.wishes.slice(), text: n.text });
+        m.step = "fb";
+        render();
+        document.querySelector(".modal .fbchip")?.focus();
+      } else {
+        S.modal = null;
+        render();
+        if (added.length || removed.length)
+          toast(
+            added.length
+              ? "Saved to " + added.map((c) => c.name).join(" and ") + "."
+              : "Removed from " + removed.map((c) => c.name).join(" and ") + ".",
+            { label: "Undo", a: "undosave" },
+          );
+      }
+      break;
+    }
+    case "undosave": {
+      const u = S.undo;
+      if (!u) break;
+      S.colls.forEach((c) => {
+        const p = u.prev.find((q) => q.c === c.id);
+        c.items = c.items.filter((x) => x !== u.id);
+        delete c.notes[u.id];
+        if (p && p.has) c.items.push(u.id);
+        if (p && p.note) c.notes[u.id] = p.note;
+      });
+      S.undo = null;
+      save();
+      S.modal = null;
+      render();
+      toast("Undone. The listing is back the way it was.");
+      break;
+    }
+    case "cmpnow":
+      // Open Compare Listings with this collection chosen and this listing already selected.
+      S.cmpColl = t.dataset.c;
+      go("select");
+      S.sel = [id];
+      render();
+      break;
+    case "unpref": {
+      const c = coll(t.dataset.c),
+        k = t.dataset.t,
+        p = collPrefs(c).find((q) => q.t === k),
+        n = c.added.find((a) => a.t === k);
+      S.undoPref = {
+        c: c.id,
+        notes: JSON.parse(JSON.stringify(c.notes)),
+        added: JSON.parse(JSON.stringify(c.added)),
+      };
+      // Remove it whether it was learned from feedback, added by you, or both.
+      c.added = c.added.filter((a) => a.t !== k && !(p && a.label === p.label));
+      dropPref(c, k);
+      save();
+      S.flash = null;
+      render();
+      toast(
+        n && n.text
+          ? "Note removed from your agent."
+          : `Removed. Your agent won't look for "${p ? p.label : "that"}".`,
+        { label: "Undo", a: "undopref" },
+      );
+      break;
+    }
+    case "addpref":
+      S.modal = { k: "addpref", c: t.dataset.c, picks: [], budget: "", text: "" };
+      render();
+      document.querySelector(".modal .fbchip, #apbudget")?.focus();
+      break;
+    case "apchip": {
+      const m = S.modal,
+        k = t.dataset.k;
+      m.picks = m.picks.includes(k) ? m.picks.filter((x) => x !== k) : m.picks.concat(k);
+      render();
+      document.querySelector(`.modal [data-k="${k}"]`)?.focus();
+      break;
+    }
+    case "apsave": {
+      const m = S.modal,
+        c = coll(m.c),
+        add = [];
+      m.picks.forEach((k) => add.push({ t: "m:" + k, label: ADD_OPTS.find((o) => o[0] === k)[1] }));
+      if (+m.budget > 0) {
+        c.added = c.added.filter((a) => a.t !== "m:budget");
+        add.push({ t: "m:budget", label: `Under ${money(+m.budget)}/month` });
+      }
+      if (m.text.trim()) add.push({ t: "note:" + Date.now(), text: m.text.trim() });
+      c.added.push(...add);
+      save();
+      // Briefly highlight what was just added.
+      S.flash = add.map((a) => a.label || a.text);
+      S.modal = null;
+      render();
+      if (S.view === "saved") document.getElementById("coll_" + c.id)?.scrollIntoView({ block: "start" });
+      toast("Added. Your agent will use this to find listings for " + c.name + ".");
+      setTimeout(() => (S.flash = null), 2500);
+      break;
+    }
+    case "agentpage":
+      S.agentColl = t.dataset.c;
+      go("agent");
+      break;
+    case "undopref": {
+      const u = S.undoPref;
+      if (!u) break;
+      coll(u.c).added = u.added;
+      coll(u.c).notes = u.notes;
+      S.undoPref = null;
+      save();
+      render();
+      break;
+    }
+    case "editfb": {
+      // Feedback for one collection only, opened from a saved card.
+      const n = coll(t.dataset.c).notes[id] || { likes: [], wishes: [], text: "" };
+      S.modal = {
+        k: "savecoll",
+        step: "fb",
+        edit: true,
+        id,
+        picks: [t.dataset.c],
+        likes: n.likes.slice(),
+        wishes: n.wishes.slice(),
+        text: n.text,
+      };
+      render();
+      document.querySelector(".modal .fbchip")?.focus();
+      break;
+    }
+    case "fbchip": {
+      const l = S.modal[t.dataset.g],
+        k = t.dataset.k,
+        i = l.indexOf(k);
+      if (i >= 0) l.splice(i, 1);
+      else l.push(k);
+      render();
+      document.querySelector(`.modal [data-g="${t.dataset.g}"][data-k="${k}"]`)?.focus();
+      break;
+    }
+    case "skipfb":
+      S.modal = null;
+      render();
+      toast("Saved without feedback.");
+      break;
+    case "savefb": {
+      const m = S.modal,
+        ais = m.picks.map(coll).filter((c) => c.ai);
+      ais.forEach(
+        (c) =>
+          (c.notes[m.id] = { likes: m.likes.slice(), wishes: m.wishes.slice(), text: m.text.trim() }),
+      );
+      save();
+      m.step = "done";
+      render();
+      document.getElementById("fbdonebtn")?.focus();
+      break;
+    }
     case "addcoll":
       S.modal.adding = true;
       render();
@@ -161,6 +358,16 @@ function onClick(e) {
       render();
       break;
     }
+    case "selall": {
+      const all = collItems(coll(S.cmpColl)).map((x) => x.id);
+      S.sel = S.sel.length === all.length ? [] : all;
+      render();
+      break;
+    }
+    case "selnone":
+      S.sel = [];
+      render();
+      break;
     case "docompare":
       if (S.sel.length < 2) break;
       S.cmp = S.sel.slice();
@@ -360,14 +567,42 @@ function onInput(e) {
   if (!a) return;
   const discrete = t.type === "checkbox" || t.type === "file" || t.tagName === "SELECT";
   if (discrete !== (e.type === "change")) return;
-  if (a === "togcoll") {
-    const c = coll(t.dataset.c),
-      id = t.dataset.id;
-    if (t.checked) c.items.push(id);
-    else c.items = c.items.filter((x) => x !== id);
-    save();
+  if (a === "pickcoll") {
+    const p = S.modal.picks,
+      c = t.dataset.c;
+    S.modal.picks = t.checked ? p.concat(c) : p.filter((x) => x !== c);
     render();
-    toast((t.checked ? "Saved to " : "Removed from ") + c.name + ".");
+  } else if (a === "apbudget" || a === "aptext") {
+    const m = S.modal;
+    if (a === "apbudget") {
+      t.value = t.value.replace(/[^0-9]/g, "");
+      m.budget = t.value;
+    } else m.text = t.value;
+    const b = document.querySelector('[data-a="apsave"]');
+    if (b) {
+      if (apAny(m)) {
+        b.removeAttribute("aria-disabled");
+        delete b.dataset.tip;
+      } else {
+        b.setAttribute("aria-disabled", "true");
+        b.dataset.tip = "Pick something, enter a budget or write a note.";
+      }
+    }
+  } else if (a === "fbtext") {
+    const m = S.modal;
+    m.text = t.value;
+    // Update the button without re-rendering, so typing isn't interrupted.
+    const b = document.querySelector('[data-a="savefb"]');
+    if (b) {
+      const none = !m.likes.length && !m.wishes.length && !m.text.trim();
+      if (none) {
+        b.setAttribute("aria-disabled", "true");
+        b.dataset.tip = "Pick a chip or write a comment, or press Skip.";
+      } else {
+        b.removeAttribute("aria-disabled");
+        delete b.dataset.tip;
+      }
+    }
   } else if (a === "q") {
     S.q = t.value;
     if (S.pop !== "recent") {
@@ -445,10 +680,11 @@ function onSubmit(e) {
       items: [],
     };
     S.colls.push(c);
+    c.notes = {};
     if (S.modal.k === "savecoll") {
-      c.items.push(S.modal.id);
+      // Select the new collection; it is saved when the user presses Save.
+      S.modal.picks.push(c.id);
       S.modal.adding = false;
-      toast("Saved to " + n + ".");
     } else {
       S.modal = null;
       toast("Collection created: " + n);

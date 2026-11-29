@@ -39,6 +39,7 @@ const P = {
   sun: '<circle cx="12" cy="14" r="4"/><path d="M12 4v3M4 14h2M18 14h2M6 8l1.5 1.5M18 8l-1.5 1.5M3 20h18"/>',
   washer:
     '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h.01M11 6h.01"/>',
+  bus: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 17v3M16 17v3M8.5 14h.01M15.5 14h.01"/>',
   car: '<path d="M5 16l1.5-5h11L19 16M4 16h16v3H4z"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
