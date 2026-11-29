@@ -39,15 +39,42 @@ function saveFeedback(m) {
  <div class="mfoot"><button class="btn" style="color:var(--blue)" data-a="skipfb">Skip</button><button class="btn bp" data-a="savefb" ${off(!any, "Pick a chip or write a comment, or press Skip.")}>Save with feedback</button></div>
  <p class="meta" style="margin-bottom:0">Your agent uses this to improve your results. You can edit it anytime in Saved.</p>`;
 }
+// What the agent will look for, worded from this listing's details (e.g. Price on a $1,200 listing).
+function fbPrefs(m) {
+  const x = byId(m.id),
+    km = Math.max(1, Math.ceil(x.dist)),
+    out = [];
+  const L = {
+    location: x.dist <= 5 ? `Within ${km} km of campus` : `In ${x.city}`,
+    price: `Around ${money(x.price)}/month`,
+    laundry: "In-unit laundry",
+    furnished: "Furnished",
+    transit: "Good transit nearby",
+    parking: "Parking",
+    bath: "Private bathroom",
+    kitchen: "Full kitchen",
+  };
+  const W = {
+    cheaper: `Under ${money(x.price)}/month`,
+    closer: `Closer to campus (under ${km} km)`,
+    shorter: `Lease shorter than ${x.lease} months`,
+    parking: "Parking",
+    laundry: "In-unit laundry",
+    furnished: "Furnished",
+    bath: "Private bathroom",
+  };
+  // Liking the price and wishing it were cheaper means: under this price.
+  m.likes.forEach((k) => (k === "price" && m.wishes.includes("cheaper") ? 0 : out.push(L[k])));
+  m.wishes.forEach((k) => out.push(W[k]));
+  return [...new Set(out)];
+}
 // Save to collection, step 3: confirm in the same popup that the agent took the feedback in.
 function saveDone(m) {
-  const ais = m.picks.map(coll).filter((c) => c && c.ai);
-  const lab = (list, k) => list.find((f) => f[0] === k);
-  const likes = m.likes.map((k) => lab(FB_LIKES, k)[2]),
-    wishes = m.wishes.map((k) => lab(FB_WISHES, k)[1]);
+  const ais = m.picks.map(coll).filter((c) => c && c.ai),
+    prefs = fbPrefs(m);
   const pill = (t) => `<span class="fbpill">${esc(t)}</span>`;
   return `<div class="fbok"><div class="fbok-ic">${ic("sparkle", 34)}</div><h3>Got it! Your agent is learning</h3><p>Your feedback was added to ${ais.map(collName).join(" and ")}. Your agent will use it to show you listings that fit better.</p></div>
- <div class="fbsum">${likes.length ? `<div><h4>More listings with</h4><div class="fbchips">${likes.map(pill).join("")}</div></div>` : ""}${wishes.length ? `<div><h4>Also looking for</h4><div class="fbchips">${wishes.map(pill).join("")}</div></div>` : ""}${m.text.trim() ? `<div><h4>Your comment</h4><q>${esc(m.text.trim())}</q></div>` : ""}</div>
+ <div class="fbsum">${prefs.length ? `<div><h4>Your agent will now look for listings with</h4><div class="fbchips">${prefs.map(pill).join("")}</div></div>` : ""}${m.text.trim() ? `<div><h4>Your comment</h4><q>${esc(m.text.trim())}</q></div>` : ""}</div>
  <div class="mfoot"><button class="btn bp" data-a="closem" id="fbdonebtn">Done</button></div>`;
 }
 function modal() {
