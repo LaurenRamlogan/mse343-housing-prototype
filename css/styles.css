@@ -2459,3 +2459,25 @@ table.ct {
     padding: 0 16px;
   }
 }
+/* Collection tiles: tighter thumbnail stack and a corner check, so the name fits */
+.ctile .thumbs3 i {
+  width: 40px;
+  height: 40px;
+  margin-left: -24px;
+}
+.ctile .thumbs3 i:first-child {
+  margin-left: 0;
+}
+.ctile .ct-t {
+  min-width: 0;
+}
+.ctile .ct-ok {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+}
+.ctile.on {
+  padding-right: 32px;
+}
