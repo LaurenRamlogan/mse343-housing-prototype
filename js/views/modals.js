@@ -39,6 +39,17 @@ function saveFeedback(m) {
  <div class="mfoot"><button class="btn" style="color:var(--blue)" data-a="skipfb">Skip</button><button class="btn bp" data-a="savefb" ${off(!any, "Pick a chip or write a comment, or press Skip.")}>Save with feedback</button></div>
  <p class="meta" style="margin-bottom:0">Your agent uses this to improve your results. You can edit it anytime in Saved.</p>`;
 }
+// Save to collection, step 3: confirm in the same popup that the agent took the feedback in.
+function saveDone(m) {
+  const ais = m.picks.map(coll).filter((c) => c && c.ai);
+  const lab = (list, k) => list.find((f) => f[0] === k);
+  const likes = m.likes.map((k) => lab(FB_LIKES, k)[2]),
+    wishes = m.wishes.map((k) => lab(FB_WISHES, k)[1]);
+  const pill = (t) => `<span class="fbpill">${esc(t)}</span>`;
+  return `<div class="fbok"><div class="fbok-ic">${ic("sparkle", 34)}</div><h3>Got it! Your agent is learning</h3><p>Your feedback was added to ${ais.map(collName).join(" and ")}. Your agent will use it to show you listings that fit better.</p></div>
+ <div class="fbsum">${likes.length ? `<div><h4>More listings with</h4><div class="fbchips">${likes.map(pill).join("")}</div></div>` : ""}${wishes.length ? `<div><h4>Also looking for</h4><div class="fbchips">${wishes.map(pill).join("")}</div></div>` : ""}${m.text.trim() ? `<div><h4>Your comment</h4><q>${esc(m.text.trim())}</q></div>` : ""}</div>
+ <div class="mfoot"><button class="btn bp" data-a="closem" id="fbdonebtn">Done</button></div>`;
+}
 function modal() {
   const m = S.modal;
   if (!m) return "";
@@ -49,7 +60,8 @@ function modal() {
     b = `<h3>${ic("info")} Sample Prompts</h3>${["Can you determine which listing best aligns with my requirements?", "Can you recommend a valid price range for this region?", "Which of these listings have an in-unit washer & dryer?"].map((p) => `<button class="pq" data-a="usep" data-p="${esc(p)}">${esc(p)}</button>`).join("")}`;
   if (m.k === "preset")
     b = `<form data-a="presetform"><h3>Save new preset</h3><label class="fld"><span>Preset name</span><input id="presetname" placeholder="e.g. Furnished near UW" required></label><p class="meta">Saves the filters you've set so you can reapply them in one click.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn bs" data-a="closem">Cancel</button><button class="btn bp">Save preset</button></div></form>`;
-  if (m.k === "savecoll") b = m.step === "fb" ? saveFeedback(m) : savePick(m);
+  if (m.k === "savecoll")
+    b = m.step === "fb" ? saveFeedback(m) : m.step === "done" ? saveDone(m) : savePick(m);
   if (m.k === "newcoll") b = `<h3>New collection</h3>${collForm()}`;
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;

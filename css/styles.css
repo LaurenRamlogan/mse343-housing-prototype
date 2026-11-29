@@ -1950,3 +1950,73 @@ table.ct {
     white-space: nowrap;
   }
 }
+/* Feedback saved: confirmation shown in the same popup */
+.fbok {
+  text-align: center;
+  padding: 8px 8px 0;
+}
+.fbok-ic {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  background: var(--blue2);
+  animation: fbpop 0.5s ease-out;
+}
+.fbok h3 {
+  justify-content: center;
+}
+.fbok p {
+  color: var(--mut);
+  margin: 0 0 4px;
+}
+.fbok p .spark {
+  vertical-align: -5px;
+}
+.fbsum {
+  display: grid;
+  gap: 12px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 14px;
+}
+.fbsum h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 600;
+}
+.fbsum q {
+  font-style: italic;
+}
+.fbpill {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0a3d91;
+  background: #fff;
+  border: 1px solid #b9d2ff;
+  border-radius: 14px;
+  padding: 4px 12px;
+}
+@keyframes fbpop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fbok-ic {
+    animation: none;
+  }
+}

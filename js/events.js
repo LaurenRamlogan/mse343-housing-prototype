@@ -205,9 +205,9 @@ function onClick(e) {
           (c.notes[m.id] = { likes: m.likes.slice(), wishes: m.wishes.slice(), text: m.text.trim() }),
       );
       save();
-      S.modal = null;
+      m.step = "done";
       render();
-      toast("Feedback saved. Your agent will use it to find better matches.");
+      document.getElementById("fbdonebtn")?.focus();
       break;
     }
     case "addcoll":
