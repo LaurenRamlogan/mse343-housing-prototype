@@ -13,12 +13,17 @@ function savePick(m) {
     return `<label class="crow ${on ? "on" : ""}"><input type="checkbox" data-a="pickcoll" data-c="${c.id}" ${on ? "checked" : ""}><span class="thumbs3 sm">${its
       .slice(0, 2)
       .map((y) => `<i style="background-image:url(${IMG[y.img]})"></i>`)
-      .join("")}${its.length ? "" : `<i class="none">${ic("bookmark", 16)}</i>`}</span><span class="crow-t"><b>${collName(c)}</b><small>${nListings(its.length)}${c.ai ? " · AI learns from your feedback" : ""}</small></span>${!was && sug && c.id === sug.id ? '<span class="sug">Suggested</span>' : ""}</label>`;
+      .join("")}${its.length ? "" : `<i class="none">${ic("bookmark", 16)}</i>`}</span><span class="crow-t"><b>${collName(c)}</b><small>${nListings(its.length)}${c.ai ? (c.notes[m.id] ? " · Your feedback added" : " · AI learns from your feedback") : ""}</small></span>${!was && sug && c.id === sug.id ? '<span class="sug">Suggested</span>' : ""}</label>`;
   };
   const none = !m.picks.length && !was;
-  return `<h3>Save to collection</h3><p class="meta">Choose one or more collections for ${esc(x.title)}.</p><div class="crows">${S.colls.map(row).join("")}</div>
+  // Already saved and nothing changed: the main button edits feedback (AI) or just closes.
+  const cur = S.colls.filter((c) => c.items.includes(m.id)).map((c) => c.id),
+    same = was && cur.length === m.picks.length && cur.every((c) => m.picks.includes(c)),
+    hasAi = m.picks.some((c) => coll(c).ai);
+  const label = !was ? "Save" : !same ? "Save changes" : hasAi ? "Edit feedback" : "Done";
+  return `<h3>${was ? "Saved to collection" : "Save to collection"}</h3><p class="meta">Choose one or more collections for ${esc(x.title)}.</p><div class="crows">${S.colls.map(row).join("")}</div>
  ${m.adding ? collForm() : `<button class="chk" style="width:100%;color:var(--blue);font-weight:600" data-a="addcoll">${ic("plus", 18)} New collection</button>`}
- <div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bp" data-a="savecolls" ${off(none, "Choose at least one collection.")}>${was ? "Save changes" : "Save"}</button></div>`;
+ <div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bp" data-a="savecolls" ${off(none, "Choose at least one collection.")}>${label}</button></div>`;
 }
 // Save to collection, step 2 (AI collections only): tell the agent what you like and what you'd change.
 function saveFeedback(m) {

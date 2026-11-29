@@ -172,13 +172,12 @@ function onClick(e) {
       } else {
         S.modal = null;
         render();
-        toast(
-          added.length
-            ? "Saved to " + added.map((c) => c.name).join(" and ") + "."
-            : removed.length
-              ? "Removed from " + removed.map((c) => c.name).join(" and ") + "."
-              : "No changes.",
-        );
+        if (added.length || removed.length)
+          toast(
+            added.length
+              ? "Saved to " + added.map((c) => c.name).join(" and ") + "."
+              : "Removed from " + removed.map((c) => c.name).join(" and ") + ".",
+          );
       }
       break;
     }
