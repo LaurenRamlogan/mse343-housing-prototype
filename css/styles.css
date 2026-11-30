@@ -530,6 +530,10 @@ svg.i {
   padding: 6px 12px;
   text-align: left;
 }
+/* No sparkle on match pills in AI search results; Compare keeps it */
+.pcwrap.aim .mbadge svg {
+  display: none;
+}
 .pcwrap.aim .src {
   top: 38px; /* group tag sits under the match badge */
 }
