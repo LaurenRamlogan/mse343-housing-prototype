@@ -349,6 +349,9 @@ const MINE0 = [
     status: "Active",
   }),
 ];
+// Sample users who have NOT verified their identity. Everyone else shows a Verified tag.
+const UNVERIFIED = ["Marcus Lee", "Sofia Rossi", "Ben Carter", "Troy Bolton"];
+const isVerified = (name) => (name === "You" ? S.verified : !UNVERIFIED.includes(name));
 const APPLICANTS = [
   {
     name: "Jason Smith",

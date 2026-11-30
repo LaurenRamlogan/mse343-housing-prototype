@@ -16,6 +16,6 @@ function overlay() {
  <h4>Rental Location</h4>${mapSvg(x.city)}<div class="meta" style="margin:4px 0 0">${esc(x.city)} · Location is approximate · ${x.dist < 100 ? x.dist + " km from University of Waterloo" : ""}</div>
  <h4>Description</h4><div style="font-size:14px">${esc(x.desc)}</div>
  <h4>Transit</h4><div class="score"><b>${x.transit}</b><span>Transit Score<br><small class="meta">${x.transit >= 70 ? "Many nearby public transportation options" : "Some nearby public transportation options"}</small></span></div><div class="score"><b>${x.bike}</b><span>Bike Score<br><small class="meta">Biking is convenient for most trips</small></span></div>
- <h4>Seller Information</h4><div class="seller">${avatar(x.seller, x.seller.length)}<div><b>${esc(x.seller)}</b><br><span class="ver">${ic("check", 12)} ID verified</span></div></div></div>
+ <h4>Seller Information</h4><div class="seller">${avatar(x.seller, x.seller.length)}<div><b>${esc(x.seller)}</b><br>${verTag(x.seller)}</div></div></div>
  ${mine ? "" : `<div class="smsg"><small>${ic("msg", 14)} Send seller a message</small><div><input value="Good afternoon, is this still available?" aria-label="Message to seller"><button class="btn bp" data-a="dev" data-w="Messaging the seller">Send</button></div></div>`}</div></div>`;
 }

@@ -112,11 +112,6 @@ function onClick(e) {
     case "open": {
       const x = byId(id);
       if (!x) break;
-      if (!S.verified && !x.mine) {
-        S.modal = { k: "unverified" };
-        render();
-        break;
-      }
       S.overlay = { id };
       S.modal = null;
       render();
@@ -203,11 +198,6 @@ function onClick(e) {
       go("verified");
       break;
     case "newlisting":
-      if (!S.verified) {
-        S.modal = { k: "unverified" };
-        render();
-        break;
-      }
       S.nl = blankNL();
       S.nlErr = {};
       go("newl");
