@@ -20,6 +20,14 @@ function topbar() {
  <nav class="nav" aria-label="Main">${navs.map(([n, t]) => `<button class="${n === "store" ? "on" : ""}" aria-label="${t}" data-a="${n === "store" ? "go" : "dev"}" data-v="home" data-w="${t}">${ic(n, 26)}</button>`).join("")}</nav>
  <div class="rt"><button class="circ" aria-label="Menu" data-a="dev" data-w="Menu">${ic("grid")}</button><button class="circ" aria-label="Messages" data-a="go" data-v="inbox">${ic("msg")}${S.inboxRead ? "" : '<span class="badge">1</span>'}</button><button class="circ" aria-label="Notifications" data-a="dev" data-w="Notifications">${ic("bell")}</button><button class="circ" aria-label="Profile" data-a="go" data-v="privacy">${ic("user")}</button></div></header>`;
 }
+// Small "Verified" tag shown next to another user's name. Unverified users show nothing.
+const verTag = (name) =>
+  isVerified(name) ? `<span class="vtag" title="Identity verified">${ic("vshield", 13)}Verified</span>` : "";
+// Red notice under the top bar while the user hasn't verified. Does not block anything.
+function unverifiedBanner() {
+  if (S.verified || ["privacy", "verify", "face", "verified"].includes(S.view)) return "";
+  return `<div class="unv" role="status">${ic("info", 18)}<span><b>You haven't verified your identity.</b> Verified users are more trusted by landlords and renters.</span><button data-a="goverify">Verify now ›</button></div>`;
+}
 function sidebar() {
   const it = [
     ["home", "store", "Browse All"],

@@ -29,7 +29,7 @@ assets/img/                 Listing photos (and an optional logo.png).
 js/
   icons.js                  Inline SVG icons and the ic() helper.
   utils.js                  Escaping, money format, avatars, localStorage wrapper.
-  data.js                   Sample listings, housing groups, applicants.
+  data.js                   Sample listings, housing groups, applicants, unverified users.
   state.js                  App state (S), lookups, saving, toast messages.
   filters.js                Search matching, filters, sorting, filter chips.
   components.js             Top bar, sidebar, listing card, map and other shared UI.
@@ -55,6 +55,8 @@ The scripts are plain JavaScript (no framework, no build step) and share one glo
 ### Where to make common changes
 
 - **Add or edit a listing:** `js/data.js`
+- **Change which sample users are verified:** the `UNVERIFIED` list in `js/data.js`
+- **Change the Privacy Checkup illustrations:** `PC_ART` in `js/views/verification.js`
 - **Change the starting collections:** `COLLS0` in `js/state.js`
 - **Change colours or spacing:** the variables at the top of `css/styles.css`
 - **Change what the AI says:** `js/ai.js`
@@ -119,8 +121,14 @@ When the condition is true, the button looks disabled and shows a dark tooltip w
 
 ## What's in it
 
+**Identity verification (renters and landlords)**
+- Optional: unverified users can still browse, open listings and create listings
+- A red notice under the top bar, with a **Verify now** link, is shown until the user verifies
+- Illustrated Privacy Checkup page with a highlighted "Verify your identity" card, also opened from the profile button in the top bar
+- ID form with validation, simulated face scan, confirmation
+- Verified tag next to verified users' names in listing details, the listing preview, applicants and the inbox. Unverified applicants are labelled "Not verified"; other unverified users have no tag
+
 **Renter flow (vertical prototype)**
-- Identity verification gate: Privacy Checkup, ID form with validation, simulated face scan, confirmation
 - Keyword search with saved recent searches
 - Groups dropdown that adds posts from housing groups to the feed
 - Filters: price, bedrooms, bathrooms, distance, lease length, furnished, sort; active filters shown as removable chips
