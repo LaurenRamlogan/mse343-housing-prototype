@@ -1,9 +1,56 @@
-/* Saved Listings view, including the "select listings to compare" mode. */
+/* Saved Listings view: saved listings grouped by collection. AI collections show what the agent has learned. */
+const collItems = (c) => c.items.map(byId).filter(Boolean);
+const nListings = (n) => n + (n === 1 ? " listing" : " listings");
+// "Your agent is looking for": learned and added preferences, each removable, plus Add and details.
+// Compact on the Saved page: the first few preferences only. Editing happens on the details page.
+function agentPanel(c) {
+  const ps = collPrefs(c),
+    ns = c.added.filter((a) => a.text),
+    show = ps.slice(0, 3),
+    more = ps.length - show.length + ns.length;
+  const chip = (p) =>
+    `<span class="apref sm ${S.flash && S.flash.includes(p.label) ? "new" : ""}">${esc(p.label)}</span>`;
+  return `<div class="agent sm"><span class="agent-t"><span class="spark">${ic("sparkle", 18)}</span><b>Your agent is looking for</b></span>${
+    ps.length || ns.length
+      ? `<span class="agent-c">${show.map(chip).join("")}${more ? `<button class="amore" data-a="agentpage" data-c="${c.id}">+${more} more</button>` : ""}</span>`
+      : `<span class="agent-c meta" style="margin:0">Nothing yet</span>`
+  }<span class="agent-a"><button class="lnk" data-a="addpref" data-c="${c.id}">${ic("plus", 16)} Add</button><button class="lnk" data-a="agentpage" data-c="${c.id}">View all &amp; edit ${ic("right", 16)}</button></span></div>`;
+}
+// A saved listing. In AI collections, one button to add or edit your feedback on it.
+function savedCard(c, x) {
+  if (!c.ai) return card(x, "nosv");
+  const n = c.notes[x.id],
+    has = n && (n.likes.length || n.wishes.length || n.text);
+  return `<div class="scard">${card(x, "nosv")}<div class="sfb"><button data-a="editfb" data-c="${c.id}" data-id="${x.id}">${has ? `${ic("edit", 14)} Edit feedback` : `${ic("plus", 14)} Add feedback`}</button></div></div>`;
+}
 function vSaved() {
-  const sel = S.view === "select";
-  const items = S.saved.map(byId).filter(Boolean);
-  return `${mobnav()}${sel ? `<div class="banner">${ic("info")}<span>Select 2 or 3 listings to compare</span><button class="btn" style="background:#fff" data-a="go" data-v="saved">Cancel</button></div>` : `<div class="ph-h"><h2>Saved Listings</h2>${items.length >= 2 ? `<button class="btn bs" data-a="go" data-v="select">${ic("compare", 18)} Compare</button>` : ""}</div>`}
- ${items.length ? `<div class="grid">${items.map((x) => (sel ? `<button class="card ${S.sel.includes(x.id) ? "sel" : S.sel.length >= 3 ? "dim" : ""}" data-a="pick" data-id="${x.id}" aria-pressed="${S.sel.includes(x.id)}"><div class="ph" style="background-image:url(${IMG[x.img]})"></div><span class="cbx">${S.sel.includes(x.id) ? ic("check", 16) : ""}</span><div class="bd"><div class="pr">CA ${money(x.price)}</div><div class="t">${esc(x.title)}</div><div class="c">${esc(x.city)}, ON</div></div></button>` : card(x, "nosv"))).join("")}</div>` : `<div class="empty"><b>No saved listings yet</b>Open a listing and tap the bookmark to save it here.<br><br><button class="btn bp" data-a="go" data-v="home">Browse listings</button></div>`}
- ${!sel && items.length === 1 ? '<p class="meta">Save one more listing to start comparing.</p>' : ""}
- ${sel ? `<div class="cmpfoot"><span class="hint">${S.sel.length} of 3 selected${S.sel.length < 2 ? " · pick at least 2" : ""}</span><button class="btn bp big" data-a="docompare" ${S.sel.length < 2 ? "disabled" : ""}>${ic("compare", 22)} Compare</button></div>` : ""}`;
+  const any = S.colls.some((c) => collItems(c).length);
+  return `${mobnav()}<div class="bigtxt"><div class="ph-h"><h2>Saved Listings</h2><button class="btn bs" data-a="newcoll">${ic("plus", 18)} New collection</button></div>
+ ${any ? "" : `<div class="empty" style="margin-bottom:20px"><b>No saved listings yet</b>Open a listing and tap the bookmark to save it to a collection.<br><br><button class="btn bp" data-a="go" data-v="home">Browse listings</button></div>`}
+ ${S.colls
+   .map((c) => {
+     const items = collItems(c);
+     return `<section class="coll" aria-label="${esc(c.name)}" id="coll_${c.id}"><div class="coll-h"><h3>${collName(c)} <span class="cnt">${nListings(items.length)}</span></h3>${items.length >= 2 ? `<button class="btn bs" data-a="cmpcoll" data-c="${c.id}">${ic("compare", 18)} Compare listings in ${esc(c.name)}</button>` : ""}</div>
+ ${c.ai ? agentPanel(c) : ""}
+ ${items.length ? `<div class="grid">${items.map((x) => savedCard(c, x)).join("")}</div>${items.length === 1 ? '<p class="meta">Save one more listing here to start comparing.</p>' : ""}` : `<div class="coll-empty">No listings in this collection yet.</div>`}</section>`;
+   })
+   .join("")}</div>`;
+}
+// Agent details page for one AI collection: everything it uses, where it came from, and listings.
+function vAgent() {
+  const c = coll(S.agentColl);
+  if (!c) return vSaved();
+  const ps = collPrefs(c),
+    ns = c.added.filter((a) => a.text),
+    items = collItems(c),
+    cm = items.filter((x) => c.notes[x.id] && c.notes[x.id].text);
+  const row = (main, src, act) =>
+    `<li class="arow"><div><b>${main}</b><small>${src}</small></div>${act}</li>`;
+  const rm = (t, lab) =>
+    `<button class="btn bs" data-a="unpref" data-c="${c.id}" data-t="${esc(t)}" aria-label="Remove ${esc(lab)}">${ic("x", 16)} Remove</button>`;
+  return `${mobnav()}<div class="bigtxt"><button class="btn bl" data-a="go" data-v="saved" style="margin-bottom:12px">${ic("left", 18)} Back to Saved Listings</button>
+ <div class="ph-h"><div><h2>${collName(c)} agent</h2><p class="meta" style="margin:4px 0 0">Everything your agent uses to find listings for ${esc(c.name)}. Remove anything that's wrong, or add more.</p></div><button class="btn bp" data-a="addpref" data-c="${c.id}">${ic("plus", 18)} Add to your agent</button></div>
+ <section class="apanel"><h3>Looking for</h3>${ps.length ? `<ul class="arows">${ps.map((p) => row(esc(p.label), esc(prefSrc(p)), rm(p.t, p.label))).join("")}</ul>` : `<p class="meta">Nothing yet. Leave feedback on a saved listing or add what you're looking for.</p>`}</section>
+ <section class="apanel"><h3>Things you told your agent</h3>${ns.length || cm.length ? `<ul class="arows">${ns.map((a) => row(`“${esc(a.text)}”`, "Added by you", rm(a.t, "note"))).join("")}${cm.map((x) => row(`“${esc(c.notes[x.id].text)}”`, "Comment on " + esc(x.title), `<button class="btn bs" data-a="editfb" data-c="${c.id}" data-id="${x.id}">${ic("edit", 16)} Edit</button>`)).join("")}</ul>` : `<p class="meta">No comments yet. Anything you write when saving a listing, or add here, shows up in this list.</p>`}</section>
+ <section class="apanel"><h3>Learned from these listings <span class="cnt">${nListings(items.length)}</span></h3>${items.length ? `<div class="grid">${items.map((x) => savedCard(c, x)).join("")}</div>` : `<p class="meta">No listings saved to ${esc(c.name)} yet.</p>`}</section></div>`;
 }

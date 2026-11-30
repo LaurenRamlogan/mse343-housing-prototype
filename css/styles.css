@@ -17,6 +17,7 @@ LAYOUT: top bar, left sidebar, main content; overlays and modals on top. Stacks 
   --soft: #e4e6eb;
   --red: #e41e3f;
   --green: #42b72a;
+  --side: 300px; /* left column width, shared by the Housing sidebar and the Inbox list */
 }
 * {
   box-sizing: border-box;
@@ -172,7 +173,7 @@ svg.i {
   min-height: calc(100vh - 56px);
 }
 .side {
-  width: 300px;
+  width: var(--side);
   flex: none;
   background: #fff;
   padding: 12px 8px;
@@ -181,13 +182,16 @@ svg.i {
   top: 56px;
   height: calc(100vh - 56px);
   overflow: auto;
+  /* Always leave room for a scrollbar so content width matches the Inbox list. */
+  scrollbar-gutter: stable;
 }
 .crumb {
   font-size: 12px;
   color: var(--mut);
   padding: 0 8px;
 }
-.side h1 {
+.side h1,
+.clh h1 {
   font-size: 24px;
   margin: 0 8px 10px;
   padding-bottom: 10px;
@@ -444,7 +448,8 @@ select.sel {
   background: var(--blue2);
   color: var(--blue);
 }
-.btn[disabled] {
+.btn[disabled],
+.btn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -499,7 +504,10 @@ select.sel {
   text-align: left;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   position: relative;
-  display: block;
+  /* Buttons center their content; keep the photo at the top when the grid stretches the card */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   width: 100%;
 }
 .card:hover {
@@ -611,21 +619,21 @@ select.sel {
 .card.dim {
   opacity: 0.55;
 }
+/* Button and counter stacked, right-aligned, both as wide as the wider one */
 .cmpfoot {
-  position: sticky;
-  bottom: 16px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
+  display: grid;
+  justify-content: end;
+  /* Fixed minimum width so the footer doesn't shrink when the counter text gets shorter */
+  grid-template-columns: minmax(15em, max-content);
+  gap: 8px;
   margin-top: 20px;
 }
+.cmpfoot .btn {
+  justify-content: flex-start;
+}
 .cmpfoot .hint {
-  background: #fff;
-  padding: 8px 12px;
-  border-radius: 8px;
+  text-align: left;
   color: var(--mut);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 .big {
   height: 48px;
@@ -1351,19 +1359,28 @@ table.ct {
 }
 .ib {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 300px;
+  grid-template-columns: var(--side) minmax(0, 1fr) 300px;
+  /* One row capped at the window height, so each column scrolls on its own. */
+  grid-template-rows: minmax(0, 1fr);
   height: calc(100vh - 56px);
 }
 .cl {
   background: #fff;
   overflow: auto;
+  scrollbar-gutter: stable;
   border-right: 1px solid var(--line);
 }
-.cl h2 {
-  margin: 14px 16px 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+/* Same breadcrumb and title as the Housing sidebar */
+.clh {
+  padding: 12px 8px 0;
+}
+.crumbl {
+  font-size: inherit;
+  color: inherit;
+}
+.crumbl:hover {
+  color: var(--blue);
+  text-decoration: underline;
 }
 .cv {
   display: flex;
@@ -1391,6 +1408,7 @@ table.ct {
   flex-direction: column;
   background: #fff;
   margin: 0 8px;
+  min-height: 0;
 }
 .thr .hd {
   display: flex;
@@ -1535,7 +1553,7 @@ table.ct {
     min-height: 55vh;
   }
   .ib {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: var(--side) minmax(0, 1fr);
   }
   .dp {
     display: none;
