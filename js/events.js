@@ -30,7 +30,10 @@ function onClick(e) {
       break;
     case "pop":
       S.pop = S.pop === t.dataset.p ? null : t.dataset.p;
-      if (S.pop === "filter") S.df = Object.assign({}, S.f);
+      if (S.pop === "filter") {
+        S.df = Object.assign({}, S.f);
+        S.leaseOpen = false;
+      }
       render();
       break;
     case "search":
@@ -79,13 +82,94 @@ function onClick(e) {
     case "step": {
       const k = t.dataset.k,
         d = +t.dataset.d;
-      if (k === "lease") {
-        const o = [0, 4, 8, 12];
-        S.df.lease = o[Math.max(0, Math.min(3, o.indexOf(S.df.lease) + d))];
-      } else S.df[k] = Math.max(0, Math.min(5, S.df[k] + d));
+      S.df[k] = Math.max(0, Math.min(5, S.df[k] + d));
       render();
       break;
     }
+    case "locopen":
+      S.modal = { k: "loc", name: S.loc.name, p: S.loc.p.slice(), ri: S.ri, q: S.loc.name, typing: false };
+      render();
+      break;
+    case "locpick": {
+      const pl = PLACES.find((p) => p.name === t.dataset.n);
+      locSetPlace(S.modal, pl.name, pl.p.slice());
+      document.getElementById("locr")?.focus();
+      break;
+    }
+    case "locme": {
+      // "Use my current location": ask the browser, then centre the map there.
+      const m = S.modal;
+      if (!navigator.geolocation) {
+        toast("Your browser can't share your location. Type a place instead.");
+        break;
+      }
+      toast("Finding your location…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (S.modal !== m) return;
+          locSetPlace(m, "Current location", fromLL(pos.coords.latitude, pos.coords.longitude));
+          toast("Showing listings around your current location.");
+        },
+        () => toast("Couldn't get your location. Check your location permission, or type a place instead."),
+        { timeout: 10000 },
+      );
+      break;
+    }
+    case "locapply": {
+      const m = S.modal;
+      S.loc = { name: m.name, p: m.p };
+      S.ri = m.ri;
+      S.modal = null;
+      save();
+      render();
+      const n = results().length;
+      toast(`Showing ${n} listing${n === 1 ? "" : "s"} ${S.ri >= ANY_R ? "at any distance from" : "within " + RADII[S.ri] + " km of"} ${S.loc.name}.`);
+      break;
+    }
+    case "smode":
+      // Manual search / Search with AI tabs
+      S.smode = t.dataset.m;
+      S.pop = null;
+      render();
+      document.getElementById(S.smode === "ai" ? "aiq" : "q")?.focus();
+      break;
+    case "aictx":
+      S.aiColl = t.dataset.c;
+      S.pop = null;
+      render();
+      break;
+    case "newctx":
+      S.pop = null;
+      S.modal = { k: "newctx" };
+      render();
+      document.getElementById("ctxname")?.focus();
+      break;
+    case "aiex":
+      // Example prompt: put it in the box so it can be tweaked before searching.
+      S.aiq = t.dataset.q;
+      render();
+      document.getElementById("aiq")?.focus();
+      break;
+    case "undoai": {
+      const u = S.undoAi;
+      if (!u) break;
+      coll(u.c).added = u.added;
+      S.undoAi = null;
+      save();
+      render();
+      toast("Undone. Your agent is back the way it was.");
+      break;
+    }
+    case "closepop":
+      // The x in the filter panel: close without applying, like clicking outside.
+      S.pop = null;
+      render();
+      document.querySelector('[aria-label="Filters"]')?.focus();
+      break;
+    case "leasedd":
+      S.leaseOpen = !S.leaseOpen;
+      render();
+      break;
     case "apply":
       S.f = Object.assign({}, S.df);
       S.pop = null;
@@ -123,14 +207,14 @@ function onClick(e) {
       render();
       break;
     case "save": {
-      // Already saved: start from its collections. New save: start from the suggested one, if any.
-      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id),
-        sug = suggestColl(byId(id));
+      // Already saved: start from its collections. New save: nothing ticked; the suggested
+      // collection is highlighted in the popup but the user ticks it themselves.
+      const cur = S.colls.filter((c) => c.items.includes(id)).map((c) => c.id);
       S.modal = {
         k: "savecoll",
         step: "pick",
         id,
-        picks: cur.length ? cur : sug ? [sug.id] : [],
+        picks: cur,
         likes: [],
         wishes: [],
         text: "",
@@ -266,6 +350,7 @@ function onClick(e) {
     }
     case "agentpage":
       S.agentColl = t.dataset.c;
+      S.agentBack = S.view; // so the agent page can go back to search or to Saved
       go("agent");
       break;
     case "undopref": {
@@ -510,6 +595,11 @@ function onClick(e) {
       S.q = "";
       S.applied = "";
       S.verify = { first: "", last: "", dob: "", job: "", phone: "", id: false };
+      S.loc = LOC0();
+      S.ri = ANY_R;
+      S.smode = "manual";
+      S.aiColl = null;
+      S.aiq = "";
       go("home");
       toast("Demo reset.");
       break;
@@ -602,6 +692,27 @@ function onInput(e) {
   } else if (a === "df") {
     S.df[t.dataset.k] = t.type === "select-one" ? t.value : t.value.replace(/[^0-9]/g, "");
     if (t.tagName === "SELECT") render();
+  } else if (a === "aiq") {
+    S.aiq = t.value;
+  } else if (a === "locr") {
+    // Radius menu: redraw only the map, so the popup isn't rebuilt.
+    S.modal.ri = +t.value;
+    locRefresh(S.modal);
+  } else if (a === "locq") {
+    // Typing a place: update just the suggestions, so the map keeps running.
+    S.modal.q = t.value;
+    S.modal.typing = true;
+    t.setAttribute("aria-expanded", "true");
+    document.getElementById("locsugbox").innerHTML = locSug(S.modal);
+  } else if (a === "dfl") {
+    // Lease length checkboxes. "Any" clears the rest.
+    const v = t.value === "any" ? 0 : +t.value;
+    if (!v) S.df.lease = [];
+    else
+      S.df.lease = t.checked
+        ? S.df.lease.concat(v).sort((x, y) => x - y)
+        : S.df.lease.filter((x) => x !== v);
+    render();
   } else if (a === "dfc") {
     S.df[t.dataset.k] = t.checked;
   } else if (a === "grp") {
@@ -681,6 +792,50 @@ function onSubmit(e) {
     }
     save();
     render();
+  }
+  if (a === "aiform") {
+    // AI search: add what was understood to the current context's "Looking for".
+    const text = document.getElementById("aiq").value.trim(),
+      c = coll(S.aiColl);
+    if (!text) {
+      toast("Describe what you're looking for first.");
+      return;
+    }
+    S.undoAi = { c: c.id, added: JSON.parse(JSON.stringify(c.added)) };
+    const added = aiApply(c, text);
+    S.aiq = "";
+    S.flash = added;
+    save();
+    render();
+    document.getElementById("aiq")?.focus();
+    toast(
+      added.length
+        ? `Added ${added.length} thing${added.length === 1 ? "" : "s"} to your ${c.name} agent. Listings are ranked by match.`
+        : `Saved your note to ${c.name}. Try mentioning budget, bedrooms, laundry, parking, furnished, transit, lease length or distance to campus.`,
+      { label: "Undo", a: "undoai" },
+    );
+    setTimeout(() => (S.flash = null), 2500);
+  }
+  if (a === "ctxform") {
+    // New search context: an AI collection, optionally started with what you're looking for.
+    const n = document.getElementById("ctxname").value.trim(),
+      needs = document.getElementById("ctxneeds").value.trim();
+    if (!n) return;
+    if (S.colls.some((c) => c.name.toLowerCase() === n.toLowerCase())) {
+      toast("You already have a context or collection called " + n + ".");
+      return;
+    }
+    const c = { id: "c" + Date.now(), name: n, ai: true, items: [], notes: {}, added: [] };
+    S.colls.push(c);
+    S.aiColl = c.id;
+    S.smode = "ai";
+    S.flash = needs ? aiApply(c, needs) : null;
+    save();
+    S.modal = null;
+    if (S.view !== "home") go("home");
+    else render();
+    toast(`Created ${n}. It's also in Saved Listings as an AI collection.`);
+    setTimeout(() => (S.flash = null), 2500);
   }
   if (a === "presetform") {
     const n = document.getElementById("presetname").value.trim();

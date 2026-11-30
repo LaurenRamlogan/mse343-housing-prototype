@@ -3,11 +3,12 @@ const collItems = (c) => c.items.map(byId).filter(Boolean);
 const nListings = (n) => n + (n === 1 ? " listing" : " listings");
 // "Your agent is looking for": learned and added preferences, each removable, plus Add and details.
 // Compact on the Saved page: the first few preferences only. Editing happens on the details page.
-function agentPanel(c) {
+// all = true shows every preference (used under the AI search bar).
+function agentPanel(c, all = false) {
   const ps = collPrefs(c),
     ns = c.added.filter((a) => a.text),
-    show = ps.slice(0, 3),
-    more = ps.length - show.length + ns.length;
+    show = all ? ps : ps.slice(0, 3),
+    more = all ? 0 : ps.length - show.length + ns.length;
   const chip = (p) =>
     `<span class="apref sm ${S.flash && S.flash.includes(p.label) ? "new" : ""}">${esc(p.label)}</span>`;
   return `<div class="agent sm"><span class="agent-t"><span class="spark">${ic("sparkle", 18)}</span><b>Your agent is looking for</b></span>${
@@ -48,9 +49,9 @@ function vAgent() {
     `<li class="arow"><div><b>${main}</b><small>${src}</small></div>${act}</li>`;
   const rm = (t, lab) =>
     `<button class="btn bs" data-a="unpref" data-c="${c.id}" data-t="${esc(t)}" aria-label="Remove ${esc(lab)}">${ic("x", 16)} Remove</button>`;
-  return `${mobnav()}<div class="bigtxt"><button class="btn bl" data-a="go" data-v="saved" style="margin-bottom:12px">${ic("left", 18)} Back to Saved Listings</button>
+  return `${mobnav()}<div class="bigtxt"><button class="btn bl backbtn" data-a="go" data-v="${S.agentBack === "home" ? "home" : "saved"}" style="margin-bottom:12px">${ic("left", 18)} ${S.agentBack === "home" ? "Back to search" : "Back to Saved Listings"}</button>
  <div class="ph-h"><div><h2>${collName(c)} agent</h2><p class="meta" style="margin:4px 0 0">Everything your agent uses to find listings for ${esc(c.name)}. Remove anything that's wrong, or add more.</p></div><button class="btn bp" data-a="addpref" data-c="${c.id}">${ic("plus", 18)} Add to your agent</button></div>
  <section class="apanel"><h3>Looking for</h3>${ps.length ? `<ul class="arows">${ps.map((p) => row(esc(p.label), esc(prefSrc(p)), rm(p.t, p.label))).join("")}</ul>` : `<p class="meta">Nothing yet. Leave feedback on a saved listing or add what you're looking for.</p>`}</section>
- <section class="apanel"><h3>Things you told your agent</h3>${ns.length || cm.length ? `<ul class="arows">${ns.map((a) => row(`“${esc(a.text)}”`, "Added by you", rm(a.t, "note"))).join("")}${cm.map((x) => row(`“${esc(c.notes[x.id].text)}”`, "Comment on " + esc(x.title), `<button class="btn bs" data-a="editfb" data-c="${c.id}" data-id="${x.id}">${ic("edit", 16)} Edit</button>`)).join("")}</ul>` : `<p class="meta">No comments yet. Anything you write when saving a listing, or add here, shows up in this list.</p>`}</section>
+ <section class="apanel"><h3>Things you told your agent</h3>${ns.length || cm.length ? `<ul class="arows">${ns.map((a) => row(`“${esc(a.text)}”`, a.src === "search" ? "From your search" : "Added by you", rm(a.t, "note"))).join("")}${cm.map((x) => row(`“${esc(c.notes[x.id].text)}”`, "Comment on " + esc(x.title), `<button class="btn bs" data-a="editfb" data-c="${c.id}" data-id="${x.id}">${ic("edit", 16)} Edit</button>`)).join("")}</ul>` : `<p class="meta">No comments yet. Anything you write when saving a listing, or add here, shows up in this list.</p>`}</section>
  <section class="apanel"><h3>Learned from these listings <span class="cnt">${nListings(items.length)}</span></h3>${items.length ? `<div class="grid">${items.map((x) => savedCard(c, x)).join("")}</div>` : `<p class="meta">No listings saved to ${esc(c.name)} yet.</p>`}</section></div>`;
 }

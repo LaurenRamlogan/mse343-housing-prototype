@@ -366,11 +366,377 @@ svg.i {
   overflow: auto;
   padding: 16px;
 }
+/* Browse search tabs (folder flaps) and the panel under them */
+.stabs {
+  display: flex;
+  gap: 4px;
+}
+.stab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px 10px 0 0;
+  background: var(--soft);
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 15px;
+}
+.stab:hover {
+  color: var(--ink);
+}
+.stab.on {
+  background: #fff;
+  color: var(--ink);
+}
+.stab.ai.on,
+.stab.ai:hover {
+  color: var(--blue);
+}
+.spanel {
+  position: relative;
+  z-index: 3; /* keeps its pop-ups above the listing cards */
+  background: #fff;
+  border-radius: 0 10px 10px 10px;
+  padding: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  margin-bottom: 8px;
+}
+/* AI search bar: context picker, describe box, Search */
+.aibar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ctxwrap {
+  position: relative;
+  flex: none;
+}
+.ctxbtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--blue2);
+  color: #0a3d91;
+  text-align: left;
+}
+.ctxbtn:hover {
+  background: #d6e5ff;
+}
+.ctxl small {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.1;
+}
+.ctxl b {
+  display: block;
+  max-width: 200px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ctxl .spark,
+.ctxi .spark {
+  margin-right: 3px;
+}
+.ctxpop {
+  top: 56px;
+  left: 0;
+  width: 300px;
+}
+.ctxi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+.ctxi:hover {
+  background: var(--bg);
+}
+.ctxi.on {
+  background: var(--blue2);
+}
+.ctxi b,
+.ctxi small {
+  display: block;
+}
+.ctxi small {
+  color: var(--mut);
+  font-size: 12px;
+}
+.ctxnew {
+  color: var(--blue);
+  font-weight: 600;
+  border-top: 1px solid var(--soft);
+  border-radius: 0 0 6px 6px;
+  margin-top: 4px;
+}
+.aiin {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid #b9d2ff;
+  border-radius: 24px;
+  color: var(--blue);
+}
+.aiin:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue2);
+}
+.aiin input {
+  flex: 1;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+.btn.aigo {
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
+}
+.spanel .agent {
+  margin: 10px 0 0;
+}
+.aiex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.aiex .meta {
+  margin: 0;
+}
+.aiex .fbchip {
+  /* example prompts can wrap onto two lines on phones */
+  height: auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  text-align: left;
+}
+.pcwrap.aim .src {
+  top: 38px; /* group tag sits under the match badge */
+}
+@media (max-width: 760px) {
+  .ctxwrap,
+  .ctxbtn {
+    width: 100%;
+  }
+  .ctxl b {
+    max-width: none;
+  }
+  .btn.aigo {
+    width: 100%;
+  }
+  .stab {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+/* Location link above the listings and the Change location popup */
+.locline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.loclink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 15px;
+}
+.loclink:hover {
+  background: var(--blue2);
+}
+.modal.loc {
+  width: min(560px, 100%);
+  padding: 0;
+}
+.lochd {
+  padding: 16px 56px;
+  border-bottom: 1px solid var(--line);
+}
+.lochd h3 {
+  justify-content: center;
+  margin: 0;
+}
+.locbody {
+  padding: 14px 16px 16px;
+}
+.locfield {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1px solid #ccd0d5;
+  border-radius: 8px;
+  color: var(--mut);
+}
+.locfield:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.locfield > div {
+  flex: 1;
+}
+.locfield label {
+  display: block;
+  font-size: 13px;
+}
+.locfield input,
+.locfield select {
+  display: block;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.locfield input {
+  cursor: text;
+}
+.locwrap {
+  position: relative;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.locmap:not(.real) > svg {
+  /* drawn map only; Leaflet sizes its own graphics */
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.locmap:not(.real) {
+  touch-action: none; /* so dragging the circle doesn't scroll the page on phones */
+}
+.locmap.real {
+  height: 320px;
+  background: #e8eef2;
+}
+.locme {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  display: grid;
+  place-items: center;
+}
+.locme:hover {
+  background: var(--bg);
+}
+.locpin,
+.lochandle2 {
+  background: none;
+  border: 0;
+}
+.lochandle,
+.lochandle2 {
+  cursor: ew-resize;
+}
+.locsug {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 6px;
+  padding: 4px;
+  max-height: 200px;
+  overflow: auto;
+}
+.mfoot.locft {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .locmap.real {
+    height: 240px;
+  }
+}
+/* Lease length dropdown in the filter panel: a button that opens a checkbox list below it */
+.ldd-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 36px;
+  min-width: 150px;
+  max-width: 190px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+.ldd-b span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ldd-b[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.ldd-m {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 8px;
+}
 .fh {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 8px;
+}
+/* Preset menu: full width, directly under the Filter title */
+select.sel.fpre {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.fx {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--soft);
+  display: grid;
+  place-items: center;
+}
+.fx:hover {
+  background: #d8dadf;
 }
 .fh h3 {
   margin: 0;
@@ -2231,6 +2597,12 @@ table.ct {
   }
 }
 /* Agent details page */
+.backbtn {
+  border: 1.5px solid var(--blue); /* easier to spot on the grey page */
+}
+.backbtn:hover {
+  background: #d6e5ff;
+}
 .apanel {
   background: #fff;
   border-radius: 10px;
