@@ -5,8 +5,7 @@ const blankF = () => ({
   max: "",
   beds: 0,
   baths: 0,
-  range: "",
-  lease: 0,
+  lease: [], // chosen lease lengths in months; empty means Any. 36 means 3+ years.
   furnYes: false,
   furnNo: false,
 });
@@ -45,9 +44,15 @@ const S = {
   f: blankF(),
   df: blankF(),
   pop: null,
-  presets: store.get("presets", [
-    { name: "Waterloo under $1,300", f: Object.assign(blankF(), { max: "1300", range: "5" }) },
-  ]),
+  // Older saved presets stored lease as one number and had a range; convert them.
+  presets: store
+    .get("presets", [{ name: "Waterloo under $1,300", f: Object.assign(blankF(), { max: "1300" }) }])
+    .map((p) => {
+      const f = Object.assign(blankF(), p.f);
+      delete f.range;
+      if (!Array.isArray(f.lease)) f.lease = f.lease ? [f.lease] : [];
+      return { name: p.name, f };
+    }),
   activePreset: "",
   recent: store.get("recent", ["Apartments in Waterloo", "Apartments in Toronto"]),
   colls: loadColls(),
@@ -72,6 +77,11 @@ const S = {
   verify: { first: "", last: "", dob: "", job: "", phone: "", id: false },
   vErr: {},
   face: "idle",
+  smode: "manual", // Browse search tab: "manual" or "ai"
+  aiColl: null, // search context (AI collection id) used by AI search
+  aiq: "", // AI search box text
+  loc: store.get("loc", LOC0()), // search location { name, p: [x, y] }
+  ri: Math.min(store.get("ri2", ANY_R), ANY_R), // index into RADII; ANY_R means any distance
 };
 const all = () => DATA.concat(S.mine.filter((m) => m.status === "Active" && m.id !== "m1"));
 const byId = (id) =>
@@ -198,30 +208,38 @@ function collPrefs(c) {
       .filter((id) => c.notes[id] && byId(id))
       .map((id) => ({ x: byId(id), n: c.notes[id] })),
   ).map((p) => Object.assign(p, { you: false }));
+  // Added entries come from you (Add to agent) or from AI search (src: "search").
   c.added
     .filter((a) => a.label)
     .forEach((a) => {
-      const same = ps.find((p) => p.label === a.label);
-      if (same) same.you = true;
-      else {
-        const k = a.t.slice(2),
-          cap = +a.label.replace(/[^0-9]/g, "");
-        ps.push({
-          t: a.t,
-          label: a.label,
-          from: [],
-          you: true,
-          test: k === "budget" ? (x) => x.price <= cap : FEAT_T[k],
-        });
-      }
+      const by = a.src === "search" ? "search" : "you",
+        same = ps.find((p) => p.label === a.label);
+      if (same) same[by] = true;
+      else ps.push({ t: a.t, label: a.label, from: [], you: by === "you", search: by === "search", test: addedTest(a) });
     });
   return ps;
 }
-// Where a preference came from, in words.
+// How to check a listing against a preference you added or that came from AI search.
+// v holds the number or city; older saved budgets only have it in the label.
+function addedTest(a) {
+  const k = a.t.slice(2),
+    v = a.v !== undefined ? a.v : +a.label.replace(/[^0-9]/g, "");
+  if (k === "budget") return (x) => x.price <= v;
+  if (k === "beds") return (x) => x.beds >= v;
+  if (k === "city") return (x) => x.city === v;
+  if (k === "km") return (x) => x.dist <= v;
+  if (k === "lease") return (x) => leaseFits(x, v);
+  return FEAT_T[k];
+}
+// Where a preference came from, in words, e.g. "From your search and from your feedback on ...".
 function prefSrc(p) {
-  const t = p.from.map((id) => byId(id).title);
-  const fb = t.length ? "from your feedback on " + t[0] + (t.length > 1 ? ` and ${t.length - 1} more` : "") : "";
-  return p.you ? "Added by you" + (fb ? " and " + fb : "") : fb[0].toUpperCase() + fb.slice(1);
+  const t = p.from.map((id) => byId(id).title),
+    parts = [];
+  if (p.search) parts.push("from your search");
+  if (p.you) parts.push("added by you");
+  if (t.length) parts.push("from your feedback on " + t[0] + (t.length > 1 ? ` and ${t.length - 1} more` : ""));
+  const s = parts.join(" and ");
+  return s[0].toUpperCase() + s.slice(1);
 }
 // Preferences you can add yourself (besides a budget and free text).
 const ADD_OPTS = [
@@ -258,6 +276,8 @@ const save = () => {
   store.set("mine", S.mine);
   store.set("drafts", S.drafts);
   store.set("verified", S.verified);
+  store.set("loc", S.loc);
+  store.set("ri2", S.ri);
 };
 
 let toastT;

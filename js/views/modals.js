@@ -86,6 +86,8 @@ function modal() {
   if (m.k === "savecoll")
     b = m.step === "fb" ? saveFeedback(m) : m.step === "done" ? saveDone(m) : savePick(m);
   if (m.k === "addpref") b = addPref(m);
+  if (m.k === "loc") b = locModal(m);
+  if (m.k === "newctx") b = ctxForm();
   if (m.k === "newcoll") b = `<h3>New collection</h3>${collForm()}`;
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;
@@ -95,5 +97,5 @@ function modal() {
     const a = APPLICANTS[m.i];
     b = `<h3>${avatar(a.name, m.i)} ${esc(a.name)} ${verTag(a.name)}</h3><dl class="kv"><dt>Occupation</dt><dd>${esc(a.job)}</dd><dt>Move-in date</dt><dd>${esc(a.move)}</dd><dt>Income</dt><dd>${esc(a.income)}</dd><dt>People</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd><dt>Identity</dt><dd>${isVerified(a.name) ? "Verified" : "Not verified"}</dd></dl><div style="display:flex;gap:8px;margin-top:16px"><button class="btn bs" data-a="applicants">Back to applicants</button><button class="btn bp" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`;
   }
-  return `<div class="scrim" data-a="scrim"><div class="modal" role="dialog" aria-modal="true"><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
+  return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
 }

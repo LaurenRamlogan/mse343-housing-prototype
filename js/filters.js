@@ -1,4 +1,16 @@
 /* Search matching, filtering and sorting of listings, and the active-filter chips. */
+// Lease length options in months. 36 stands for "3+ years" and matches any lease of 36 months or more.
+const LEASES = [
+  [4, "4 months"],
+  [8, "8 months"],
+  [12, "12 months"],
+  [24, "2 years"],
+  [36, "3+ years"],
+];
+const leaseLab = (v) => (LEASES.find((o) => o[0] === +v) || [0, v + " months"])[1];
+const leaseFits = (x, v) => (v >= 36 ? x.lease >= 36 : x.lease === v);
+// Tag text on a listing, e.g. "8 Month Lease", "2 Year Lease", "3+ Year Lease".
+const leaseTag = (v) => (v >= 36 ? "3+ Year Lease" : v === 24 ? "2 Year Lease" : v + " Month Lease");
 const STOP = new Set([
   "in",
   "near",
@@ -45,7 +57,8 @@ function matchQ(x, q) {
   ).toLowerCase();
   return toks.every((t) => hay.includes(t.replace(/s$/, "")));
 }
-function results() {
+// loc and ri default to the chosen location and radius; the location popup passes its own to preview a count.
+function results(loc = S.loc, ri = S.ri) {
   const f = S.f;
   let r = all().filter((x) => x.group === "Marketplace" || S.groups.includes(x.group));
   r = r.filter((x) => matchQ(x, S.applied));
@@ -53,14 +66,15 @@ function results() {
   if (f.max !== "") r = r.filter((x) => x.price <= +f.max);
   if (f.beds) r = r.filter((x) => x.beds >= f.beds);
   if (f.baths) r = r.filter((x) => x.baths >= f.baths);
-  if (f.range !== "") r = r.filter((x) => x.dist <= +f.range);
-  if (f.lease) r = r.filter((x) => x.lease === f.lease);
+  // One lease length: exact match. Several: a listing matching any of them.
+  if (f.lease.length) r = r.filter((x) => f.lease.some((v) => leaseFits(x, v)));
   if (f.furnYes && !f.furnNo) r = r.filter((x) => x.furnished);
   if (f.furnNo && !f.furnYes) r = r.filter((x) => !x.furnished);
+  if (ri < ANY_R) r = r.filter((x) => distKm(x, loc) <= RADII[ri]);
   const s = {
     low: (a, b) => a.price - b.price,
     high: (a, b) => b.price - a.price,
-    near: (a, b) => a.dist - b.dist,
+    near: (a, b) => distKm(a, loc) - distKm(b, loc),
   }[f.sort];
   if (s) r = r.slice().sort(s);
   return r;
@@ -74,8 +88,7 @@ function chipsF(f) {
     ]);
   if (f.beds) c.push(["beds", f.beds + "+ beds"]);
   if (f.baths) c.push(["baths", f.baths + "+ baths"]);
-  if (f.range !== "") c.push(["range", "Within " + f.range + " km"]);
-  if (f.lease) c.push(["lease", f.lease + " month lease"]);
+  if (f.lease.length) c.push(["lease", "Lease: " + f.lease.map(leaseLab).join(", ")]);
   if (f.furnYes !== f.furnNo) c.push(["furn", f.furnYes ? "Furnished" : "Unfurnished"]);
   if (f.sort !== "relevance")
     c.push([

@@ -25,6 +25,7 @@ index.html                  Page shell. Loads the CSS and the scripts in order.
 .claude/serve.py            Optional local server with caching turned off (see How to run).
 .claude/launch.json         Lets Claude Code start that server in its preview pane.
 css/styles.css              All styles.
+css/leaflet.css             Styles for the Leaflet street map (Leaflet 1.9.4, BSD-2-Clause).
 assets/img/                 Listing photos (and an optional logo.png).
 js/
   icons.js                  Inline SVG icons and the ic() helper.
@@ -48,6 +49,8 @@ js/
     landlord.js             New listing, preview, publish, My Listings.
     inbox.js                Messaging Inbox, application form and lease.
     modals.js               Pop-up dialogs.
+    location.js             Location link and the Change location popup (street map, radius).
+    aisearch.js             Search with AI tab: search contexts, needs to "Looking for", ranked results.
 ```
 
 The scripts are plain JavaScript (no framework, no build step) and share one global scope, so they must stay in the order listed in `index.html`.

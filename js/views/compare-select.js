@@ -29,13 +29,6 @@ function vSelect() {
 // A listing you can pick. In AI collections it shows how many of the agent's preferences it meets.
 function pickCard(x, ps) {
   const on = S.sel.includes(x.id);
-  let badge = "";
-  if (ps.length) {
-    const met = ps.filter((p) => p.test && p.test(x)),
-      miss = ps.filter((p) => p.test && !p.test(x)),
-      n = met.length + miss.length;
-    const tip = (met.length ? "Has: " + met.map((p) => p.label).join(", ") : "") + (met.length && miss.length ? ". " : "") + (miss.length ? "Missing: " + miss.map((p) => p.label).join(", ") : "");
-    if (n) badge = `<span class="mbadge ${met.length === n ? "all" : ""}" data-tip="${esc(tip)}" tabindex="0">${ic("sparkle", 14)} ${met.length} of ${n} match</span>`;
-  }
+  const badge = matchBadge(x, ps); // shared with AI search (aisearch.js)
   return `<div class="pcwrap"><button class="card ${on ? "sel" : ""}" data-a="pick" data-id="${x.id}" aria-pressed="${on}"><div class="ph" style="background-image:url(${IMG[x.img]})"></div><span class="cbx">${on ? ic("check", 16) : ""}</span><div class="bd"><div class="pr">CA ${money(x.price)}</div><div class="t">${esc(x.title)}</div><div class="c">${esc(x.city)}, ON</div></div></button>${badge}</div>`;
 }

@@ -136,7 +136,7 @@ const DATA = [
     city: "Kitchener",
     addr: "410 Fischer-Hallman Rd",
     dist: 5.4,
-    lease: 12,
+    lease: 24,
     furnished: false,
     parking: true,
     washer: true,
@@ -176,7 +176,7 @@ const DATA = [
     city: "Toronto",
     addr: "88 Harbour St",
     dist: 110,
-    lease: 12,
+    lease: 36,
     furnished: true,
     washer: true,
     dryer: true,
@@ -320,6 +320,50 @@ const DATA = [
     desc: "Posted in Kitchener Rentals.",
   }),
 ];
+// Map positions in km, University of Waterloo at (0, 0), x east and y north (used by location.js).
+// Each listing's distance from (0, 0) roughly matches its "dist" above.
+const POS = {
+  a1: [-0.3, 1.2],
+  a2: [5.6, -3.9],
+  a3: [0.5, -0.3],
+  a4: [0.8, -0.4],
+  a5: [1.9, -0.9],
+  a6: [1.5, -5.2],
+  a7: [0.4, 2.77],
+  a8: [94.1, 18.9],
+  a9: [92.3, 19.5],
+  g1: [-0.4, -0.57],
+  g2: [1.35, 0.35],
+  g3: [0.2, -0.35],
+  g4: [-0.3, -0.4],
+  g5: [-2.6, -1.87],
+  g6: [4.5, -4.1],
+  m1: [480, 140],
+};
+// Listings without a position above (e.g. ones you publish) sit at their city's centre.
+const CITY_POS = {
+  Waterloo: [1.2, -0.4],
+  Kitchener: [4.5, -3.6],
+  Cambridge: [18.6, -12.3],
+  Toronto: [94, 19.3],
+  "Montréal": [480, 140],
+};
+// Places you can search for in the location popup.
+const PLACES = [
+  { name: "University of Waterloo", p: [0, 0] },
+  { name: "Waterloo, ON", p: [1.2, -0.4] },
+  { name: "Uptown Waterloo", p: [2, -0.9] },
+  { name: "Wilfrid Laurier University", p: [1.4, 0.2] },
+  { name: "Kitchener, ON", p: [4.5, -3.6] },
+  { name: "Cambridge, ON", p: [18.6, -12.3] },
+  { name: "Guelph, ON", p: [24, 8] },
+  { name: "Mississauga, ON", p: [72.7, 13] },
+  { name: "Toronto, ON", p: [94, 19.3] },
+];
+// Search radius steps in km. Index ANY_R (one past the last step) means any distance.
+const RADII = [1, 2, 5, 10, 20, 40, 60, 80, 100, 250, 500];
+const ANY_R = RADII.length;
+const LOC0 = () => ({ name: "Waterloo, ON", p: [1.2, -0.4] });
 const GROUPS = [
   "Waterloo Housing Group",
   "Waterloo Rental House",
