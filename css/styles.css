@@ -3439,3 +3439,30 @@ table.ct {
     grid-template-columns: 1fr;
   }
 }
+/* Saved page: delete button next to the collection name */
+.coll-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tbtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mut);
+  /* Line up with the lowercase "listings" text, which sits low in the line */
+  transform: translateY(2px);
+}
+.tbtn:hover {
+  background: #fde7ea;
+  color: var(--red);
+}
+.btn.bdanger {
+  background: var(--red);
+  color: #fff;
+}
+.btn.bdanger:hover {
+  background: #c4122f;
+}

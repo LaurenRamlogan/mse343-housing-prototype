@@ -119,6 +119,11 @@ function modal() {
   if (m.k === "addpref") b = addPref(m);
   if (m.k === "loc") b = locModal(m);
   if (m.k === "newctx") b = ctxForm();
+  if (m.k === "delcoll") {
+    const c = coll(m.c),
+      n = collItems(c).length;
+    b = `<h3>Delete ${collName(c)}?</h3><p>${n ? `The ${nListings(n)} in it will be removed from this collection. Listings also saved in other collections stay there.` : "This collection is empty."}${c.ai ? " Your agent's feedback and preferences for it will be deleted too." : ""}</p><div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bdanger" data-a="delcollok" id="delok">${ic("trash", 18)} Delete collection</button></div>`;
+  }
   if (m.k === "newcoll") b = `<h3>New collection</h3>${collForm()}`;
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;
