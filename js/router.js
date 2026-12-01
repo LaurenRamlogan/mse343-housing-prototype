@@ -68,22 +68,95 @@ function runSearch(q) {
   S.pop = null;
   render();
 }
-function sendLease(name) {
+const inboxListing = () => byId(S.inboxListingId) || S.mine[0] || MINE0[0];
+const inboxApplicationDoc = () => {
+  const x = inboxListing();
+  return x && x.src ? x.src.applicationDoc : null;
+};
+const inboxLeaseDoc = () => {
+  const x = inboxListing();
+  return x && x.src ? x.src.leaseDoc : null;
+};
+function sendApplication() {
+  const custom = inboxApplicationDoc(),
+    name = custom ? custom.name : "Marketplace Rental Application";
+  S.thread.push({ doc: name, kind: "application" });
+  S.docs.app = "Awaiting completion";
+  S.docs.appName = name;
+  S.application = null;
+  save();
+  render();
+  toast(custom ? "Custom application sent to Jason." : "Application form sent to Jason.");
+}
+function prepareLease(name) {
+  const listing = inboxListing(),
+    validApplication =
+      S.docs.app === "Completed" &&
+      S.application &&
+      S.application.applicant === name &&
+      S.application.listingId === listing.id;
+  if (!validApplication) {
+    S.modal = { k: "leaseblocked", applicant: name };
+    render();
+    return;
+  }
+  const custom = inboxLeaseDoc(),
+    existing = S.lease && S.lease.listingId === listing.id && S.lease.applicant === name;
+  if (existing && S.lease.status === "Pending signature") {
+    S.modal = { k: "leaseprep", preview: true, sent: true };
+    render();
+    return;
+  }
+  if (!existing)
+    S.lease = {
+      listingId: listing.id,
+      applicant: name,
+      tenant: S.application.applicant,
+      address: listing.addr,
+      rent: String(listing.price),
+      start: S.application.moveIn,
+      duration: String(listing.lease),
+      templateName: custom ? custom.name : "Marketplace Standard Lease Agreement",
+      custom: !!custom,
+      status: "Draft",
+    };
+  save();
+  S.modal = { k: "leaseprep", preview: false };
+  render();
+}
+function sendPreparedLease() {
+  const listing = inboxListing();
+  if (
+    !S.lease ||
+    !S.application ||
+    S.application.listingId !== listing.id ||
+    S.application.applicant !== S.lease.applicant
+  ) {
+    S.modal = { k: "leaseblocked", applicant: S.lease ? S.lease.applicant : "Jason Smith" };
+    render();
+    return;
+  }
+  const required = [S.lease.tenant, S.lease.address, S.lease.rent, S.lease.start, S.lease.duration];
+  if (required.some((v) => !String(v).trim()) || !(+S.lease.rent > 0)) {
+    S.modal = { k: "leaseprep", preview: false };
+    render();
+    toast("Complete all lease fields before sending.");
+    return;
+  }
+  if (!S.thread) S.thread = THREAD0();
+  S.lease.status = "Pending signature";
+  S.lease.sentAt = new Date().toLocaleDateString("en-CA");
+  S.thread.push(
+    { doc: S.lease.templateName, kind: "lease" },
+    { sys: "Lease sent to " + S.lease.tenant + " for signature" },
+  );
+  S.docs.lease = "Pending signature";
+  S.docs.leaseName = S.lease.templateName;
   S.modal = null;
   S.overlay = null;
   S.inboxRead = true;
-  if (!S.thread) S.thread = THREAD0();
-  if (S.docs.app !== "Completed") {
-    S.thread.push(
-      { doc: "Application Form" },
-      { sys: "Application form completed " + new Date().toLocaleDateString("en-CA") },
-      { t: "I would like to move forward with the unit if it is available" },
-    );
-    S.docs.app = "Completed";
-  }
-  S.thread.push({ doc: "Lease Agreement" });
-  S.docs.lease = "Pending signature";
   S.view = "inbox";
+  save();
   render();
-  toast("Lease sent to " + name + " by DM.");
+  toast("Lease sent to " + S.lease.tenant + " by DM.");
 }
