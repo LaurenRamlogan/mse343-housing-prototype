@@ -35,6 +35,13 @@ function loadColls() {
   d[0].items = old;
   return d;
 }
+// Saves from before Jason's reply was added end on our message: add his reply.
+function loadThread() {
+  const t = store.get("thread", null);
+  if (t && t.length === 4 && t[3].me && t[3].t === "Cool, I will send over an application form.")
+    t.push({ t: "Perfect, that sounds great. I can fill it out tonight." });
+  return t;
+}
 const S = {
   view: "home",
   verified: store.get("verified", false),
@@ -73,7 +80,9 @@ const S = {
   inboxRead: false,
   inboxListingId: store.get("inboxListingId", "m1"),
   muted: false,
-  thread: store.get("thread", null),
+  thread: loadThread(),
+  conv: 0, // which conversation is open in the inbox (0 is Jason)
+  jasonNew: false, // Jason's latest message hasn't been read yet
   docs: Object.assign(
     { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null },
     store.get("docs", {}),

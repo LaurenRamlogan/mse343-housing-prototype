@@ -1948,6 +1948,18 @@ table.ct {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Unread conversation: dark bold preview and a blue dot, like Messenger. */
+.cv.new small {
+  color: #050505;
+  font-weight: 700;
+}
+.cvdot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--blue);
+  flex: none;
+}
 .thr {
   display: flex;
   flex-direction: column;
