@@ -438,6 +438,39 @@ function onClick(e) {
       render();
       break;
     }
+    case "delcoll":
+      S.modal = { k: "delcoll", c: t.dataset.c };
+      render();
+      document.getElementById("delok")?.focus();
+      break;
+    case "delcollok": {
+      const i = S.colls.findIndex((c) => c.id === S.modal.c),
+        c = S.colls[i];
+      S.colls.splice(i, 1);
+      S.undoDel = { c, i };
+      // Forget it anywhere else it was chosen.
+      if (S.cmpColl === c.id) {
+        S.cmpColl = null;
+        S.sel = [];
+      }
+      if (S.agentColl === c.id) S.agentColl = null;
+      if (S.aiColl === c.id) S.aiColl = null;
+      save();
+      S.modal = null;
+      render();
+      toast("Deleted " + c.name + ".", { label: "Undo", a: "undodel" });
+      break;
+    }
+    case "undodel": {
+      const u = S.undoDel;
+      if (!u) break;
+      S.colls.splice(Math.min(u.i, S.colls.length), 0, u.c);
+      S.undoDel = null;
+      save();
+      render();
+      toast("Restored " + u.c.name + ".");
+      break;
+    }
     case "selall": {
       const all = collItems(coll(S.cmpColl)).map((x) => x.id);
       S.sel = S.sel.length === all.length ? [] : all;
