@@ -452,7 +452,7 @@ svg.i {
 .ctxpop {
   top: 56px;
   left: 0;
-  width: 300px;
+  width: 340px;
 }
 .ctxi {
   display: flex;
@@ -1989,7 +1989,10 @@ table.ct {
 }
 .docb {
   align-self: flex-end;
-  width: 230px;
+  /* Don't let a long chat squeeze the card and clip off the file name. */
+  flex-shrink: 0;
+  width: 340px;
+  max-width: 85%;
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -2015,9 +2018,11 @@ table.ct {
   overflow: hidden;
 }
 .docb div:last-child > span:first-child > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+/* A document someone sent to you sits on their side of the chat. */
+.docb.them {
+  align-self: flex-start;
 }
 .docb small {
   color: var(--mut);
@@ -2066,10 +2071,32 @@ table.ct {
   font-size: 12px;
   gap: 5px;
   margin: 7px 0;
-  overflow: hidden;
   padding: 6px 7px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Long file names wrap instead of running off the panel. */
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.dk-file svg.i {
+  margin-top: 1px;
+}
+.docstatus.signed {
+  color: #23861a;
+}
+.lease-sign span.signed {
+  color: #23861a;
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: 20px;
+  font-weight: 400;
+}
+.sign-box {
+  margin-top: 14px;
+}
+.sign-box .chk {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  font-size: 14px;
 }
 .docstatus {
   display: block;
