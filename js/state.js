@@ -75,10 +75,11 @@ const S = {
   muted: false,
   thread: store.get("thread", null),
   docs: Object.assign(
-    { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent" },
+    { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null },
     store.get("docs", {}),
   ),
   application: store.get("application", null),
+  lease: store.get("lease", null),
   verify: { first: "", last: "", dob: "", job: "", phone: "", id: false },
   vErr: {},
   face: "idle",
@@ -287,6 +288,7 @@ const save = () => {
   store.set("thread", S.thread);
   store.set("docs", S.docs);
   store.set("application", S.application);
+  store.set("lease", S.lease);
 };
 
 let toastT;

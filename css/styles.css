@@ -2183,6 +2183,91 @@ table.ct {
 .app-view {
   margin-top: 16px;
 }
+.lease-head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  padding-right: 36px;
+}
+.lease-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.lease-head h3,
+.lease-head p {
+  margin: 0;
+}
+.lease-head p {
+  color: var(--mut);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lease-source {
+  background: #e9f7e5;
+  border-radius: 8px;
+  color: #226b12;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 10px 12px;
+}
+.lease-source span {
+  align-items: center;
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+}
+.lease-source small {
+  color: var(--mut);
+  padding-left: 24px;
+}
+.lease-paper {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  margin-top: 16px;
+  padding: 28px 34px;
+}
+.lease-paper-title {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  text-align: center;
+}
+.lease-paper-title h2 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  margin: 0 0 5px;
+}
+.lease-paper-title span {
+  color: var(--mut);
+  font-size: 12px;
+}
+.lease-paper .kv {
+  margin: 20px 0;
+}
+.lease-sign {
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  margin: 28px 0 0;
+  padding-top: 12px;
+}
+.lease-sign span {
+  color: #664d03;
+  font-weight: 600;
+}
+.blocked-lease {
+  padding-top: 8px;
+  text-align: center;
+}
+.blocked-lease .rdoc-ic {
+  margin: 0 auto 10px;
+}
 @media (max-width: 560px) {
   .app-fields {
     grid-template-columns: 1fr;
@@ -2190,6 +2275,13 @@ table.ct {
   .app-head {
     align-items: flex-start;
     flex-wrap: wrap;
+  }
+  .lease-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .lease-paper {
+    padding: 22px 18px;
   }
 }
 .kv {

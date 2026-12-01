@@ -581,8 +581,9 @@ function onClick(e) {
       S.drafts = S.drafts.filter((d) => d.id !== x.id);
       S.inboxListingId = x.id;
       S.thread = null;
-      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent" };
+      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
       S.application = null;
+      S.lease = null;
       save();
       S.lastPub = x.id;
       S.nl = null;
@@ -606,8 +607,9 @@ function onClick(e) {
       S.inboxRead = false;
       S.muted = false;
       S.inboxListingId = "m1";
-      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent" };
+      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
       S.application = null;
+      S.lease = null;
       S.f = blankF();
       S.groups = [];
       S.q = "";
@@ -631,6 +633,14 @@ function onClick(e) {
       render();
       break;
     case "applicants":
+      if (id && id !== S.inboxListingId) {
+        S.inboxListingId = id;
+        S.thread = null;
+        S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
+        S.application = null;
+        S.lease = null;
+        save();
+      }
       S.modal = { k: "applicants" };
       render();
       break;
@@ -639,7 +649,31 @@ function onClick(e) {
       render();
       break;
     case "sendlease":
-      sendLease(t.dataset.n);
+      prepareLease(t.dataset.n);
+      break;
+    case "leasepreview":
+      S.modal = { k: "leaseprep", preview: true };
+      render();
+      break;
+    case "leaseedit":
+      S.modal = { k: "leaseprep", preview: false };
+      render();
+      break;
+    case "confirmlease":
+      sendPreparedLease();
+      break;
+    case "viewlease":
+      S.modal = { k: "leaseprep", preview: true, sent: true };
+      render();
+      break;
+    case "completeapplication":
+      if (t.dataset.n !== "Jason Smith") {
+        toast("This demo only has an application conversation for Jason Smith.");
+        break;
+      }
+      if (S.docs.app === "Not sent") sendApplication();
+      S.modal = { k: "application" };
+      render();
       break;
     case "sendapp":
       sendApplication();
@@ -762,6 +796,9 @@ function onInput(e) {
       render();
       toast("Document added.");
     }
+  } else if (a === "leasefield") {
+    S.lease[t.dataset.k] = t.value;
+    save();
   } else if (a === "nf" || a === "nfc") {
     S.nl[t.dataset.k] = a === "nfc" ? t.checked : t.value;
     if (S.nlErr[t.dataset.k]) {
