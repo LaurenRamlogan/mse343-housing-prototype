@@ -3439,17 +3439,22 @@ table.ct {
     grid-template-columns: 1fr;
   }
 }
-/* Saved page: collection header actions (Compare, Delete) */
-.coll-a {
+/* Saved page: delete button next to the collection name */
+.coll-t {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
-.btn.icon {
-  width: 40px;
-  padding: 0;
+.tbtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mut);
 }
-.btn.icon:hover {
+.tbtn:hover {
+  background: #fde7ea;
   color: var(--red);
 }
 .btn.bdanger {
