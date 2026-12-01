@@ -513,6 +513,18 @@ function onClick(e) {
       S.nlErr.photo = "";
       render();
       break;
+    case "previewdoc":
+      S.modal = { k: "docpreview", doc: t.dataset.k };
+      render();
+      break;
+    case "replacedoc":
+      document.getElementById("n_" + t.dataset.k).click();
+      break;
+    case "removedoc":
+      S.nl[t.dataset.k] = null;
+      render();
+      toast("Document removed.");
+      break;
     case "savedraft": {
       const i = S.drafts.findIndex((d) => d.id === S.nl.id);
       if (i >= 0) S.drafts[i] = Object.assign({}, S.nl);
@@ -567,6 +579,11 @@ function onClick(e) {
       if (i >= 0) S.mine[i] = x;
       else S.mine.unshift(x);
       S.drafts = S.drafts.filter((d) => d.id !== x.id);
+      S.inboxListingId = x.id;
+      S.thread = null;
+      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
+      S.application = null;
+      S.lease = null;
       save();
       S.lastPub = x.id;
       S.nl = null;
@@ -589,7 +606,10 @@ function onClick(e) {
       S.thread = null;
       S.inboxRead = false;
       S.muted = false;
-      S.docs = { app: "Not sent", tour: "No tour scheduled", lease: "Not sent" };
+      S.inboxListingId = "m1";
+      S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
+      S.application = null;
+      S.lease = null;
       S.f = blankF();
       S.groups = [];
       S.q = "";
@@ -613,6 +633,14 @@ function onClick(e) {
       render();
       break;
     case "applicants":
+      if (id && id !== S.inboxListingId) {
+        S.inboxListingId = id;
+        S.thread = null;
+        S.docs = { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent", leaseName: null };
+        S.application = null;
+        S.lease = null;
+        save();
+      }
       S.modal = { k: "applicants" };
       render();
       break;
@@ -621,21 +649,38 @@ function onClick(e) {
       render();
       break;
     case "sendlease":
-      sendLease(t.dataset.n);
+      prepareLease(t.dataset.n);
+      break;
+    case "leasepreview":
+      S.modal = { k: "leaseprep", preview: true };
+      render();
+      break;
+    case "leaseedit":
+      S.modal = { k: "leaseprep", preview: false };
+      render();
+      break;
+    case "confirmlease":
+      sendPreparedLease();
+      break;
+    case "viewlease":
+      S.modal = { k: "leaseprep", preview: true, sent: true };
+      render();
+      break;
+    case "completeapplication":
+      if (t.dataset.n !== "Jason Smith") {
+        toast("This demo only has an application conversation for Jason Smith.");
+        break;
+      }
+      if (S.docs.app === "Not sent") sendApplication();
+      S.modal = { k: "application" };
+      render();
       break;
     case "sendapp":
-      S.thread.push({ doc: "Application Form" });
-      S.docs.app = "Sent, waiting for Jason";
+      sendApplication();
+      break;
+    case "viewapplication":
+      S.modal = { k: "application" };
       render();
-      toast("Application form sent to Jason.");
-      setTimeout(() => {
-        S.thread.push(
-          { sys: "Application form completed " + new Date().toLocaleDateString("en-CA") },
-          { t: "I would like to move forward with the unit if it is available" },
-        );
-        S.docs.app = "Completed";
-        if (S.view === "inbox") render();
-      }, 2200);
       break;
   }
 }
@@ -741,6 +786,19 @@ function onInput(e) {
       S.vErr.id = "";
       render();
     }
+  } else if (a === "rentaldoc") {
+    if (t.files[0]) {
+      const f = t.files[0];
+      S.nl[t.dataset.k] = {
+        name: f.name,
+        type: f.name.toLowerCase().endsWith(".pdf") ? "PDF document" : "Word document",
+      };
+      render();
+      toast("Document added.");
+    }
+  } else if (a === "leasefield") {
+    S.lease[t.dataset.k] = t.value;
+    save();
   } else if (a === "nf" || a === "nfc") {
     S.nl[t.dataset.k] = a === "nfc" ? t.checked : t.value;
     if (S.nlErr[t.dataset.k]) {
@@ -877,6 +935,29 @@ function onSubmit(e) {
       S.face = "idle";
       go("face");
     }
+  }
+  if (a === "applicationform") {
+    const val = (id) => document.getElementById(id).value.trim();
+    S.application = {
+      listingId: S.inboxListingId,
+      applicant: "Jason Smith",
+      occupation: val("ra_job"),
+      moveIn: val("ra_move"),
+      income: val("ra_income"),
+      people: +val("ra_people") || 1,
+      pets: val("ra_pets") || "None",
+      documentName: S.docs.appName,
+      submittedAt: new Date().toLocaleDateString("en-CA"),
+    };
+    S.docs.app = "Completed";
+    S.thread.push(
+      { sys: "Application form completed " + S.application.submittedAt },
+      { t: "I submitted the application. I would like to move forward if the unit is available." },
+    );
+    S.modal = null;
+    save();
+    render();
+    toast("Jason's application was submitted.");
   }
   if (a === "nlform") {
     const n = S.nl,
