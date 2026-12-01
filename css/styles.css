@@ -3446,12 +3446,14 @@ table.ct {
   gap: 6px;
 }
 .tbtn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: var(--mut);
+  /* Line up with the lowercase "listings" text, which sits low in the line */
+  transform: translateY(2px);
 }
 .tbtn:hover {
   background: #fde7ea;

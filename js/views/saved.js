@@ -31,7 +31,7 @@ function vSaved() {
  ${S.colls
    .map((c) => {
      const items = collItems(c);
-     return `<section class="coll" aria-label="${esc(c.name)}" id="coll_${c.id}"><div class="coll-h"><span class="coll-t"><h3>${collName(c)} <span class="cnt">${nListings(items.length)}</span></h3>${c.id !== "general" ? `<button class="tbtn" data-a="delcoll" data-c="${c.id}" aria-label="Delete ${esc(c.name)}" data-tip="Delete collection">${ic("trash", 18)}</button>` : ""}</span>${items.length >= 2 ? `<button class="btn bs" data-a="cmpcoll" data-c="${c.id}">${ic("compare", 18)} Compare listings in ${esc(c.name)}</button>` : ""}</div>
+     return `<section class="coll" aria-label="${esc(c.name)}" id="coll_${c.id}"><div class="coll-h"><span class="coll-t"><h3>${collName(c)} <span class="cnt">${nListings(items.length)}</span></h3>${c.id !== "general" ? `<button class="tbtn" data-a="delcoll" data-c="${c.id}" aria-label="Delete ${esc(c.name)}" data-tip="Delete collection">${ic("trash", 22)}</button>` : ""}</span>${items.length >= 2 ? `<button class="btn bs" data-a="cmpcoll" data-c="${c.id}">${ic("compare", 18)} Compare listings in ${esc(c.name)}</button>` : ""}</div>
  ${c.ai ? agentPanel(c) : ""}
  ${items.length ? `<div class="grid">${items.map((x) => savedCard(c, x)).join("")}</div>${items.length === 1 ? '<p class="meta">Save one more listing here to start comparing.</p>' : ""}` : `<div class="coll-empty">No listings in this collection yet.</div>`}</section>`;
    })
