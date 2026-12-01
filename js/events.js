@@ -608,6 +608,8 @@ function onClick(e) {
       S.drafts = [];
       S.recent = ["Apartments in Waterloo", "Apartments in Toronto"];
       S.thread = null;
+      S.threads = null;
+      S.conv = 0;
       S.inboxRead = false;
       S.muted = false;
       S.inboxListingId = "m1";
@@ -626,6 +628,12 @@ function onClick(e) {
       S.aiq = "";
       go("home");
       toast("Demo reset.");
+      break;
+    case "openconv":
+      S.conv = +t.dataset.i;
+      S.jasonNew = false; // they've seen the list and picked a conversation
+      render();
+      document.getElementById("dmin")?.focus();
       break;
     case "mute":
       S.muted = !S.muted;
@@ -914,7 +922,12 @@ function onSubmit(e) {
   if (a === "dmform") {
     const i = document.getElementById("dmin");
     if (i.value.trim()) {
-      S.thread.push({ me: 1, t: i.value.trim() });
+      if (S.conv) convThread(S.conv).push({ me: 1, t: i.value.trim() });
+      else {
+        S.thread.push({ me: 1, t: i.value.trim() });
+        S.jasonNew = false;
+        save();
+      }
       i.value = "";
       render();
     }

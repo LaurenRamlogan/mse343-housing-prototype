@@ -45,7 +45,14 @@ window.addEventListener("resize", setHeaderHeight);
 function go(v) {
   // Coming back from the comparison table keeps the current selection.
   if (v === "select" && S.view !== "compare") S.sel = [];
+  // Leaving the inbox counts as having read Jason's new message.
+  if (S.view === "inbox" && v !== "inbox") S.jasonNew = false;
   if (v === "inbox") {
+    // The unread badge moves from the Messages icon onto Jason's row in the list.
+    if (!S.inboxRead) {
+      S.jasonNew = true;
+      S.conv = 0;
+    }
     S.inboxRead = true;
     if (!S.thread) S.thread = THREAD0();
   }
