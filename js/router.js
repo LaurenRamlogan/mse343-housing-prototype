@@ -61,6 +61,22 @@ function runSearch(q) {
   S.pop = null;
   render();
 }
+const inboxListing = () => byId(S.inboxListingId) || S.mine[0] || MINE0[0];
+const inboxApplicationDoc = () => {
+  const x = inboxListing();
+  return x && x.src ? x.src.applicationDoc : null;
+};
+function sendApplication() {
+  const custom = inboxApplicationDoc(),
+    name = custom ? custom.name : "Marketplace Rental Application";
+  S.thread.push({ doc: name, kind: "application" });
+  S.docs.app = "Awaiting completion";
+  S.docs.appName = name;
+  S.application = null;
+  save();
+  render();
+  toast(custom ? "Custom application sent to Jason." : "Application form sent to Jason.");
+}
 function sendLease(name) {
   S.modal = null;
   S.overlay = null;

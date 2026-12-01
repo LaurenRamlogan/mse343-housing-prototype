@@ -71,9 +71,14 @@ const S = {
   myTab: "Posted",
   lastPub: null,
   inboxRead: false,
+  inboxListingId: store.get("inboxListingId", "m1"),
   muted: false,
-  thread: null,
-  docs: { app: "Not sent", tour: "No tour scheduled", lease: "Not sent" },
+  thread: store.get("thread", null),
+  docs: Object.assign(
+    { app: "Not sent", appName: null, tour: "No tour scheduled", lease: "Not sent" },
+    store.get("docs", {}),
+  ),
+  application: store.get("application", null),
   verify: { first: "", last: "", dob: "", job: "", phone: "", id: false },
   vErr: {},
   face: "idle",
@@ -278,6 +283,10 @@ const save = () => {
   store.set("verified", S.verified);
   store.set("loc", S.loc);
   store.set("ri2", S.ri);
+  store.set("inboxListingId", S.inboxListingId);
+  store.set("thread", S.thread);
+  store.set("docs", S.docs);
+  store.set("application", S.application);
 };
 
 let toastT;

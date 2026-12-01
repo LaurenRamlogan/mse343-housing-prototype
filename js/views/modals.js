@@ -75,6 +75,15 @@ function addPref(m) {
  <div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bp" data-a="apsave" ${off(!apAny(m), "Pick something, enter a budget or write a note.")}>Add to agent</button></div>`;
 }
 const apAny = (m) => m.picks.length || +m.budget > 0 || m.text.trim();
+function applicationModal() {
+  const custom = !!inboxApplicationDoc(),
+    name = S.docs.appName || "Marketplace Rental Application",
+    a = S.application || APPLICANTS[0];
+  const summary = `<dl class="kv app-kv"><dt>Applicant</dt><dd>Jason Smith</dd><dt>Occupation</dt><dd>${esc(a.occupation || a.job)}</dd><dt>Preferred move-in</dt><dd>${esc(a.moveIn || a.move)}</dd><dt>Income range</dt><dd>${esc(a.income)}</dd><dt>People moving in</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd>${a.submittedAt ? `<dt>Submitted</dt><dd>${esc(a.submittedAt)}</dd>` : ""}</dl>`;
+  if (S.docs.app === "Completed")
+    return `<div class="app-head"><span class="rdoc-ic">${ic("check", 22)}</span><div><h3>Completed application</h3><p>${esc(name)}</p></div><span class="app-state done">Completed</span></div><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Landlord-provided form" : "Default Marketplace form"}</small></span></div>${summary}</div><p class="meta">This fictional application is saved for the lease preparation stage.</p><div class="mfoot"><button class="btn bp" data-a="closem">Done</button></div>`;
+  return `<div class="app-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Rental application</h3><p>${esc(name)}</p></div><span class="app-state wait">Awaiting completion</span></div><div class="proto-note">${ic("info", 17)} Prototype simulation — complete this form as prospective tenant Jason Smith. Use fictional information only.</div><form data-a="applicationform"><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Preview of landlord-provided form" : "Default Marketplace form"}</small></span></div><div class="app-fields"><label class="fld"><span>Full name</span><input value="Jason Smith" disabled></label><label class="fld"><span>Occupation</span><input id="ra_job" value="${esc(a.job)}" required></label><label class="fld"><span>Preferred move-in date</span><input id="ra_move" value="${esc(a.move)}" required></label><label class="fld"><span>Income range</span><input id="ra_income" value="${esc(a.income)}" required></label><label class="fld"><span>People moving in</span><input id="ra_people" type="number" min="1" value="${a.people}" required></label><label class="fld"><span>Pets</span><input id="ra_pets" value="${esc(a.pets)}"></label></div></div><div class="mfoot"><button type="button" class="btn bs" data-a="closem">Finish later</button><button class="btn bp">Submit application</button></div></form>`;
+}
 function modal() {
   const m = S.modal;
   if (!m) return "";
@@ -92,14 +101,16 @@ function modal() {
   if (m.k === "draft")
     b = `<div style="text-align:center"><div class="ok-ic">${ic("check")}</div><h3 style="justify-content:center">Draft saved</h3><p>You can finish it later from My Listings › Drafted.</p><button class="btn bp" data-a="closem">Keep editing</button> <button class="btn bs" data-a="draftdone">Go to My Listings</button></div>`;
   if (m.k === "applicants")
-    b = `<h3>Applicants</h3><div class="apps">${APPLICANTS.map((a, i) => `<div class="appc">${avatar(a.name, i)}<b>${esc(a.name)}</b><br>${verTag(a.name) || '<span class="meta" style="font-size:12px">Not verified</span>'}<button class="btn bp" data-a="viewapp" data-i="${i}">View Applicant</button><button class="btn bs" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`).join("")}</div>`;
+    b = `<h3>Applicants</h3><div class="apps">${APPLICANTS.map((a, i) => `<div class="appc">${avatar(a.name, i)}<b>${esc(a.name)}</b><br>${verTag(a.name) || '<span class="meta" style="font-size:12px">Not verified</span>'}${i === 0 && S.docs.app === "Completed" ? '<span class="app-state done">Application completed</span>' : ""}<button class="btn bp" data-a="viewapp" data-i="${i}">View Applicant</button><button class="btn bs" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`).join("")}</div>`;
   if (m.k === "app") {
-    const a = APPLICANTS[m.i];
-    b = `<h3>${avatar(a.name, m.i)} ${esc(a.name)} ${verTag(a.name)}</h3><dl class="kv"><dt>Occupation</dt><dd>${esc(a.job)}</dd><dt>Move-in date</dt><dd>${esc(a.move)}</dd><dt>Income</dt><dd>${esc(a.income)}</dd><dt>People</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd><dt>Identity</dt><dd>${isVerified(a.name) ? "Verified" : "Not verified"}</dd></dl><div style="display:flex;gap:8px;margin-top:16px"><button class="btn bs" data-a="applicants">Back to applicants</button><button class="btn bp" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`;
+    const base = APPLICANTS[m.i],
+      a = m.i === 0 && S.application ? Object.assign({}, base, { job: S.application.occupation, move: S.application.moveIn, income: S.application.income, people: S.application.people, pets: S.application.pets }) : base;
+    b = `<h3>${avatar(a.name, m.i)} ${esc(a.name)} ${verTag(a.name)}</h3><dl class="kv"><dt>Occupation</dt><dd>${esc(a.job)}</dd><dt>Move-in date</dt><dd>${esc(a.move)}</dd><dt>Income</dt><dd>${esc(a.income)}</dd><dt>People</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd><dt>Identity</dt><dd>${isVerified(a.name) ? "Verified" : "Not verified"}</dd></dl>${m.i === 0 && S.docs.app === "Completed" ? '<button class="btn bs app-view" data-a="viewapplication">View completed application</button>' : ""}<div style="display:flex;gap:8px;margin-top:16px"><button class="btn bs" data-a="applicants">Back to applicants</button><button class="btn bp" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`;
   }
+  if (m.k === "application") b = applicationModal();
   if (m.k === "docpreview") {
     const d = S.nl && S.nl[m.doc];
     b = `<div class="doc-preview"><div class="doc-preview-page">${ic("doc", 58)}<b>${esc(d ? d.name : "Document")}</b><small>Simulated document preview</small><span>File contents are not stored in this HCI prototype.</span></div><p class="meta">This preview represents how a landlord could verify the selected document before publishing.</p><button class="btn bp" data-a="closem">Done</button></div>`;
   }
-  return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
+  return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : m.k === "application" ? "application" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
 }

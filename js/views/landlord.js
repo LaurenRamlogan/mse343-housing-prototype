@@ -77,7 +77,7 @@ function nlToListing(n, status) {
   });
 }
 function vPreviewPub() {
-  return `<div class="page"><div class="ph-h"><h2>Review your listing</h2><div style="display:flex;gap:8px"><button class="btn bs" data-a="backedit">${ic("left", 18)} Back to edit</button><button class="btn bp" data-a="publish">Publish</button></div></div><div class="review-grid"><div class="prev" style="margin:0">${nlPreview()}</div>${rentalDocsSummary(S.nl)}</div></div>`;
+  return `<div class="page"><div class="ph-h"><h2>Review your listing</h2><div style="display:flex;gap:8px"><button class="btn bs" data-a="backedit">${ic("left", 18)} Back to edit</button><button class="btn bp" data-a="publish">Publish</button></div></div><div class="prev" style="margin:0">${nlPreview()}</div>${rentalDocsSummary(S.nl)}</div>`;
 }
 function vPublished() {
   const x = byId(S.lastPub);
