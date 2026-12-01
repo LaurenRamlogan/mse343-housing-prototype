@@ -13,7 +13,21 @@ const blankNL = () => ({
   moveIn: "Jan 1",
   desc: "",
   beds: "1",
+  applicationDoc: null,
+  leaseDoc: null,
 });
+const rentalDoc = (kind, title, help) => {
+  const d = S.nl[kind],
+    inputId = "n_" + kind;
+  return `<div class="rdoc"><div class="rdoc-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><b>${title}</b><p>${help}</p></div></div>${d ? `<div class="rdoc-file"><span>${ic("doc", 19)}<span><b>${esc(d.name)}</b><small>${esc(d.type || "Document")}</small></span></span><div><button type="button" data-a="previewdoc" data-k="${kind}">Preview</button><button type="button" data-a="replacedoc" data-k="${kind}">Replace</button><button type="button" data-a="removedoc" data-k="${kind}">Remove</button></div></div>` : `<label class="rdoc-upload" for="${inputId}">${ic("upload", 20)} Upload document</label>`}<input class="sr-only" id="${inputId}" type="file" data-a="rentaldoc" data-k="${kind}" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>`;
+};
+const rentalDocsSummary = (n) => {
+  const docs = [
+    ["applicationDoc", "Rental application form", n.applicationDoc],
+    ["leaseDoc", "Lease agreement template", n.leaseDoc],
+  ];
+  return `<section class="rdoc-review"><h3>Rental documents</h3>${docs.map(([kind, label, d]) => `<div><span>${ic("doc", 19)}<span><b>${label}</b><small>${d ? esc(d.name) : "Not provided"}</small></span></span>${d ? `<button class="btn bs" data-a="previewdoc" data-k="${kind}">Preview</button>` : '<span class="meta">Optional</span>'}</div>`).join("")}</section>`;
+};
 function vNew() {
   const n = S.nl,
     e = S.nlErr;
@@ -29,6 +43,7 @@ function vNew() {
  ${fl("type", "Home type", sel("type", ["Apartment", "Private room", "House", "Condo", "Basement", "Studio"], "Select home type"))}${fl("people", "How many people live here?", inp("people", "e.g. 2", "number"))}
  <h4>Room Details</h4>${fl("price", "Price per month ($)", inp("price", "e.g. 1200", "number"))}${fl("beds", "Bedrooms", sel("beds", ["1", "2", "3", "4"], "Select"))}${fl("bathType", "Bathroom type", sel("bathType", ["Private", "Shared"], "Select bathroom type"))}<label class="chk" style="padding-left:0"><input type="checkbox" data-a="nfc" data-k="furnished" ${n.furnished ? "checked" : ""}>Is this room furnished?</label>
  <h4>Property Details</h4>${fl("addr", "Street address", inp("addr", "e.g. 145 Columbia St W"))}${fl("city", "City", sel("city", ["Waterloo", "Kitchener", "Cambridge", "Toronto"], "Select city"))}${fl("lease", "Lease length", sel("lease", LEASES.map(([v, l]) => [String(v), l]), "Select"))}${fl("desc", "Description", `<textarea id="n_desc" data-a="nf" data-k="desc" placeholder="Describe the unit, roommates and rules">${esc(n.desc)}</textarea>`)}
+ <section class="rental-docs"><h4>Rental documents <span>Optional</span></h4><p class="meta">Add your own documents now, or continue without them. Tenants will use these later in the rental process.</p>${rentalDoc("applicationDoc", "Rental application form", "Collects the information you need to assess prospective tenants.")}${rentalDoc("leaseDoc", "Lease agreement template", "Sets out the rental terms for the selected tenant to review and sign.")}</section>
  <div style="display:flex;gap:10px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding:8px 0"><button type="button" class="btn bs" style="flex:1" data-a="go" data-v="my">Cancel</button><button class="btn bp" style="flex:1">Next</button></div></form>
  <div class="prev"><b>Preview</b><p class="meta" style="margin:2px 0 10px">Updates as you type, so you can see how tenants will see it.</p><div id="nlprev">${nlPreview()}</div></div></div>`;
 }
@@ -62,7 +77,7 @@ function nlToListing(n, status) {
   });
 }
 function vPreviewPub() {
-  return `<div class="page"><div class="ph-h"><h2>Review your listing</h2><div style="display:flex;gap:8px"><button class="btn bs" data-a="backedit">${ic("left", 18)} Back to edit</button><button class="btn bp" data-a="publish">Publish</button></div></div><div class="prev" style="margin:0">${nlPreview()}</div></div>`;
+  return `<div class="page"><div class="ph-h"><h2>Review your listing</h2><div style="display:flex;gap:8px"><button class="btn bs" data-a="backedit">${ic("left", 18)} Back to edit</button><button class="btn bp" data-a="publish">Publish</button></div></div><div class="review-grid"><div class="prev" style="margin:0">${nlPreview()}</div>${rentalDocsSummary(S.nl)}</div></div>`;
 }
 function vPublished() {
   const x = byId(S.lastPub);

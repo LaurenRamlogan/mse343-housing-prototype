@@ -97,5 +97,9 @@ function modal() {
     const a = APPLICANTS[m.i];
     b = `<h3>${avatar(a.name, m.i)} ${esc(a.name)} ${verTag(a.name)}</h3><dl class="kv"><dt>Occupation</dt><dd>${esc(a.job)}</dd><dt>Move-in date</dt><dd>${esc(a.move)}</dd><dt>Income</dt><dd>${esc(a.income)}</dd><dt>People</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd><dt>Identity</dt><dd>${isVerified(a.name) ? "Verified" : "Not verified"}</dd></dl><div style="display:flex;gap:8px;margin-top:16px"><button class="btn bs" data-a="applicants">Back to applicants</button><button class="btn bp" data-a="sendlease" data-n="${esc(a.name)}">Send Lease</button></div>`;
   }
+  if (m.k === "docpreview") {
+    const d = S.nl && S.nl[m.doc];
+    b = `<div class="doc-preview"><div class="doc-preview-page">${ic("doc", 58)}<b>${esc(d ? d.name : "Document")}</b><small>Simulated document preview</small><span>File contents are not stored in this HCI prototype.</span></div><p class="meta">This preview represents how a landlord could verify the selected document before publishing.</p><button class="btn bp" data-a="closem">Done</button></div>`;
+  }
   return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
 }

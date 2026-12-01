@@ -1664,6 +1664,187 @@ table.ct {
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
+.rental-docs {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 4px;
+}
+.rental-docs h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rental-docs h4 span {
+  background: var(--soft);
+  border-radius: 10px;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+}
+.rdoc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 12px;
+  padding: 14px;
+}
+.rdoc-head,
+.rdoc-head > div,
+.rdoc-file > span,
+.rdoc-file > span > span,
+.rdoc-review > div > span,
+.rdoc-review > div > span > span {
+  display: flex;
+}
+.rdoc-head {
+  align-items: flex-start;
+  gap: 10px;
+}
+.rdoc-head > div,
+.rdoc-file > span > span,
+.rdoc-review > div > span > span {
+  flex-direction: column;
+}
+.rdoc-head p {
+  color: var(--mut);
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+.rdoc-ic {
+  background: var(--blue2);
+  border-radius: 50%;
+  color: var(--blue);
+  display: grid;
+  flex: none;
+  height: 38px;
+  place-items: center;
+  width: 38px;
+}
+.rdoc-upload {
+  align-items: center;
+  background: var(--soft);
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 600;
+  gap: 7px;
+  height: 36px;
+  margin-top: 12px;
+  padding: 0 14px;
+}
+.rdoc-file {
+  align-items: flex-start;
+  background: var(--bg);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 10px;
+}
+.rdoc-file > span {
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.rdoc-file b,
+.rdoc-file small {
+  max-width: 245px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rdoc-file small,
+.rdoc-review small {
+  color: var(--mut);
+}
+.rdoc-file > div {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.rdoc-file button {
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rdoc-file button:last-child {
+  color: var(--red);
+}
+.sr-only {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+}
+.review-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.rdoc-review {
+  align-self: start;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  padding: 18px;
+}
+.rdoc-review h3 {
+  margin: 0 0 10px;
+}
+.rdoc-review > div {
+  align-items: center;
+  border-top: 1px solid var(--soft);
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.rdoc-review > div > span:first-child {
+  align-items: center;
+  gap: 9px;
+}
+.rdoc-review .btn {
+  flex: none;
+}
+.doc-preview {
+  text-align: center;
+}
+.doc-preview-page {
+  align-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+}
+.doc-preview-page svg {
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+.doc-preview-page small {
+  color: var(--blue);
+  font-weight: 600;
+  margin-top: 6px;
+}
+.doc-preview-page span {
+  color: var(--mut);
+  font-size: 13px;
+  margin-top: 18px;
+}
+@media (max-width: 900px) {
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .addph {
   display: grid;
   grid-template-columns: 1fr 1fr;

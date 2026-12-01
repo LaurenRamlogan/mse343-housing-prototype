@@ -513,6 +513,18 @@ function onClick(e) {
       S.nlErr.photo = "";
       render();
       break;
+    case "previewdoc":
+      S.modal = { k: "docpreview", doc: t.dataset.k };
+      render();
+      break;
+    case "replacedoc":
+      document.getElementById("n_" + t.dataset.k).click();
+      break;
+    case "removedoc":
+      S.nl[t.dataset.k] = null;
+      render();
+      toast("Document removed.");
+      break;
     case "savedraft": {
       const i = S.drafts.findIndex((d) => d.id === S.nl.id);
       if (i >= 0) S.drafts[i] = Object.assign({}, S.nl);
@@ -740,6 +752,16 @@ function onInput(e) {
       S.verify.id = t.files[0].name;
       S.vErr.id = "";
       render();
+    }
+  } else if (a === "rentaldoc") {
+    if (t.files[0]) {
+      const f = t.files[0];
+      S.nl[t.dataset.k] = {
+        name: f.name,
+        type: f.name.toLowerCase().endsWith(".pdf") ? "PDF document" : "Word document",
+      };
+      render();
+      toast("Document added.");
     }
   } else if (a === "nf" || a === "nfc") {
     S.nl[t.dataset.k] = a === "nfc" ? t.checked : t.value;
