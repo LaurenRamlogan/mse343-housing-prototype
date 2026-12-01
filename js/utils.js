@@ -15,6 +15,7 @@ const COLORS = [
   "#43aa8b",
   "#c44569",
 ];
+// Profile icon with initials. Verified users get a shield badge in the corner, wherever the icon shows.
 const avatar = (name, i) =>
   `<span class="av" style="background:${COLORS[i % COLORS.length]}">${esc(
     name
@@ -22,7 +23,7 @@ const avatar = (name, i) =>
       .map((w) => w[0])
       .join("")
       .slice(0, 2),
-  )}</span>`;
+  )}${isVerified(name) ? `<span class="avbadge" title="Identity verified" role="img" aria-label="Verified">${ic("vshield")}</span>` : ""}</span>`;
 const store = {
   get(k, d) {
     try {

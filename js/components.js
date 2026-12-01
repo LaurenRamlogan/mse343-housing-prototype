@@ -25,8 +25,8 @@ const verTag = (name) =>
   isVerified(name) ? `<span class="vtag" title="Identity verified">${ic("vshield", 13)}Verified</span>` : "";
 // Red notice under the top bar while the user hasn't verified. Does not block anything.
 function unverifiedBanner() {
-  if (S.verified || ["privacy", "verify", "face", "verified"].includes(S.view)) return "";
-  return `<div class="unv" role="status">${ic("info", 18)}<span><b>You haven't verified your identity.</b> Verified users are more trusted by landlords and renters.</span><button data-a="goverify">Verify now ›</button></div>`;
+  if (S.verified || S.unvHidden || ["privacy", "verify", "face", "verified"].includes(S.view)) return "";
+  return `<div class="unv" role="status">${ic("info", 18)}<span><b>You haven't verified your identity.</b> Verified users are more trusted by landlords and renters.</span><button data-a="goverify">Verify now ›</button><button class="unvx" data-a="hideunv" aria-label="Dismiss verification reminder">${ic("x", 18)}</button></div>`;
 }
 function sidebar() {
   const it = [
