@@ -642,6 +642,9 @@ function onClick(e) {
       S.recent = ["Apartments in Waterloo", "Apartments in Toronto"];
       S.thread = null;
       S.threads = null;
+      S.myLease = null;
+      S.myApp = null;
+      S.myLeaseSent = false;
       S.conv = 0;
       S.inboxRead = false;
       S.muted = false;
@@ -707,20 +710,20 @@ function onClick(e) {
     case "confirmlease":
       sendPreparedLease();
       break;
+    case "viewmyapp":
+      S.modal = { k: "myapp" };
+      render();
+      break;
+    case "viewmylease":
+      S.modal = { k: "mylease" };
+      render();
+      break;
     case "viewlease":
       S.modal = { k: "leaseprep", preview: true, sent: true };
       render();
       break;
-    case "completeapplication":
-      if (t.dataset.n !== "Jason Smith") {
-        toast("This demo only has an application conversation for Jason Smith.");
-        break;
-      }
-      if (S.docs.app === "Not sent") sendApplication();
-      S.modal = { k: "application" };
-      render();
-      break;
     case "sendapp":
+      S.modal = null; // also used from the "Application required" popup
       sendApplication();
       break;
     case "viewapplication":
@@ -986,28 +989,33 @@ function onSubmit(e) {
       go("face");
     }
   }
-  if (a === "applicationform") {
-    const val = (id) => document.getElementById(id).value.trim();
-    S.application = {
-      listingId: S.inboxListingId,
-      applicant: "Jason Smith",
-      occupation: val("ra_job"),
-      moveIn: val("ra_move"),
-      income: val("ra_income"),
-      people: +val("ra_people") || 1,
-      pets: val("ra_pets") || "None",
-      documentName: S.docs.appName,
-      submittedAt: new Date().toLocaleDateString("en-CA"),
-    };
-    S.docs.app = "Completed";
-    S.thread.push(
-      { sys: "Application form completed " + S.application.submittedAt },
-      { t: "I submitted the application. I would like to move forward if the unit is available." },
-    );
-    S.modal = null;
-    save();
-    render();
-    toast("Jason's application was submitted.");
+  if (a === "myappform") {
+    const v = {},
+      err = {};
+    MYAPP_FIELDS.forEach(([k, l, req]) => {
+      v[k] = document.getElementById("ma_" + k).value.trim();
+      if (req && !v[k]) err[k] = k === "people" ? "Enter how many people are moving in." : "Enter your " + l.toLowerCase() + ".";
+    });
+    if (v.people && !(+v.people >= 1)) err.people = "Enter at least 1 person.";
+    if (Object.keys(err).length) {
+      S.modal = { k: "myapp", v, err };
+      render();
+      document.getElementById("ma_" + Object.keys(err)[0]).focus();
+      return;
+    }
+    submitMyApp(v);
+  }
+  if (a === "signlease") {
+    const name = document.getElementById("sl_name").value.trim(),
+      ok = document.getElementById("sl_ok").checked;
+    const err = !name ? "Type your full name to sign." : !ok ? "Check the box to confirm you agree to the lease." : "";
+    if (err) {
+      S.modal = { k: "mylease", err, name, ok };
+      render();
+      document.getElementById(name ? "sl_ok" : "sl_name").focus();
+      return;
+    }
+    signMyLease(name);
   }
   if (a === "nlform") {
     const n = S.nl,

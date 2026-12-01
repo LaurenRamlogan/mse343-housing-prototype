@@ -94,6 +94,76 @@ function sendApplication() {
   save();
   render();
   toast(custom ? "Custom application sent to Jason." : "Application form sent to Jason.");
+  scheduleApplicantReply();
+}
+// You (as the renter) submit the application Priya sent. She reviews it and sends the lease.
+function submitMyApp(v) {
+  const th = convThread(CONVS.findIndex((c) => c.landlord)),
+    date = new Date().toLocaleDateString("en-CA");
+  S.myApp = Object.assign({ date }, v);
+  th.push({ sys: "You completed the application " + date }, { me: 1, t: "I just submitted the application!" });
+  S.modal = null;
+  render();
+  toast("Application sent to Priya.");
+  setTimeout(() => {
+    th.push(
+      { t: "Thanks! I've reviewed it and everything looks great. Happy to offer you the unit." },
+      { t: "Here is the lease agreement. Please review it and sign when you're ready." },
+      { doc: "Residential Lease Agreement", kind: "mylease", them: 1 },
+    );
+    S.myLeaseSent = true;
+    if (S.view === "inbox") render();
+    toast("Priya sent you a lease.");
+  }, 3000);
+}
+// You (as the renter) sign the lease Priya sent. She replies a moment later.
+function signMyLease(name) {
+  const i = CONVS.findIndex((c) => c.landlord),
+    th = convThread(i),
+    date = new Date().toLocaleDateString("en-CA");
+  S.myLease = { name, date };
+  th.push({ sys: "You signed the lease " + date });
+  S.modal = null;
+  render();
+  toast("Lease signed. Priya will be notified.");
+  setTimeout(() => {
+    th.push({ t: "Thank you! Welcome home. I'll send move-in details closer to January 1st." });
+    if (S.view === "inbox") render();
+  }, 2500);
+}
+// The landlord only sends the form. Jason fills it out on his side a few seconds later,
+// so the lease step can still be shown in the prototype.
+let appTimer = null;
+function scheduleApplicantReply(delay = 4000) {
+  clearTimeout(appTimer);
+  if (S.docs.app !== "Awaiting completion" || !S.thread) return;
+  const listingId = S.inboxListingId;
+  appTimer = setTimeout(() => {
+    if (S.docs.app !== "Awaiting completion" || S.inboxListingId !== listingId || !S.thread) return;
+    const a = APPLICANTS[0];
+    S.application = {
+      listingId,
+      applicant: a.name,
+      occupation: a.job,
+      moveIn: a.move,
+      income: a.income,
+      people: a.people,
+      pets: a.pets,
+      documentName: S.docs.appName,
+      submittedAt: new Date().toLocaleDateString("en-CA"),
+    };
+    S.docs.app = "Completed";
+    S.thread.push(
+      { sys: "Application form completed " + S.application.submittedAt },
+      { t: "I submitted the application. I would like to move forward if the unit is available." },
+    );
+    // Flag the new message if Jason's conversation isn't the one on screen.
+    if (S.view !== "inbox") S.inboxRead = false;
+    else if (S.conv) S.jasonNew = true;
+    save();
+    render();
+    toast("Jason completed the application form.");
+  }, delay);
 }
 function prepareLease(name) {
   const listing = inboxListing(),

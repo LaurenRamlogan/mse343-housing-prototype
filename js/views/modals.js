@@ -81,8 +81,12 @@ function applicationModal() {
     a = S.application || APPLICANTS[0];
   const summary = `<dl class="kv app-kv"><dt>Applicant</dt><dd>Jason Smith</dd><dt>Occupation</dt><dd>${esc(a.occupation || a.job)}</dd><dt>Preferred move-in</dt><dd>${esc(a.moveIn || a.move)}</dd><dt>Income range</dt><dd>${esc(a.income)}</dd><dt>People moving in</dt><dd>${a.people}</dd><dt>Pets</dt><dd>${esc(a.pets)}</dd>${a.submittedAt ? `<dt>Submitted</dt><dd>${esc(a.submittedAt)}</dd>` : ""}</dl>`;
   if (S.docs.app === "Completed")
-    return `<div class="app-head"><span class="rdoc-ic">${ic("check", 22)}</span><div><h3>Completed application</h3><p>${esc(name)}</p></div><span class="app-state done">Completed</span></div><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Landlord-provided form" : "Default Marketplace form"}</small></span></div>${summary}</div><p class="meta">This fictional application is saved for the lease preparation stage.</p><div class="mfoot"><button class="btn bp" data-a="closem">Done</button></div>`;
-  return `<div class="app-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Rental application</h3><p>${esc(name)}</p></div><span class="app-state wait">Awaiting completion</span></div><div class="proto-note">${ic("info", 17)} Prototype simulation — complete this form as prospective tenant Jason Smith. Use fictional information only.</div><form data-a="applicationform"><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Preview of landlord-provided form" : "Default Marketplace form"}</small></span></div><div class="app-fields"><label class="fld"><span>Full name</span><input value="Jason Smith" disabled></label><label class="fld"><span>Occupation</span><input id="ra_job" value="${esc(a.job)}" required></label><label class="fld"><span>Preferred move-in date</span><input id="ra_move" value="${esc(a.move)}" required></label><label class="fld"><span>Income range</span><input id="ra_income" value="${esc(a.income)}" required></label><label class="fld"><span>People moving in</span><input id="ra_people" type="number" min="1" value="${a.people}" required></label><label class="fld"><span>Pets</span><input id="ra_pets" value="${esc(a.pets)}"></label></div></div><div class="mfoot"><button type="button" class="btn bs" data-a="closem">Finish later</button><button class="btn bp">Submit application</button></div></form>`;
+    return `<div class="app-head"><span class="rdoc-ic">${ic("check", 22)}</span><div><h3>Completed application</h3><p>${esc(name)}</p></div><span class="app-state done">Completed</span></div><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Landlord-provided form" : "Default Marketplace form"}</small></span></div>${summary}</div><div class="mfoot"><button class="btn bp" data-a="closem">Done</button></div>`;
+  // Sent but not completed yet: the landlord can only look at what was sent.
+  const pending = ["Full name", "Occupation", "Preferred move-in date", "Income range", "People moving in", "Pets"]
+    .map((f) => `<dt>${f}</dt><dd class="meta">Waiting for Jason</dd>`)
+    .join("");
+  return `<div class="app-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Rental application</h3><p>${esc(name)}</p></div><span class="app-state wait">Awaiting completion</span></div><div class="proto-note">${ic("info", 17)} Sent to Jason Smith. He fills this out on his side, and you'll get a message in the chat when it's completed.</div><div class="app-sheet"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(name)}</b><small>${custom ? "Landlord-provided form" : "Default Marketplace form"}</small></span></div><dl class="kv app-kv">${pending}</dl></div><div class="mfoot"><button class="btn bp" data-a="closem">Close</button></div>`;
 }
 function leaseBlockedModal(m) {
   const name = m.applicant,
@@ -92,17 +96,52 @@ function leaseBlockedModal(m) {
   const message = mismatch
     ? `The completed application belongs to ${esc(S.application.applicant)}, so it cannot be used for ${esc(name)}.`
     : `A completed rental application for ${esc(name)} and ${esc(listing.title)} is required before preparing a lease.`;
-  const action = name === "Jason Smith"
-    ? `<button class="btn bp" data-a="completeapplication" data-n="Jason Smith">${S.docs.app === "Not sent" ? "Send and complete application" : "Complete application"}</button>`
-    : "";
-  return `<div class="blocked-lease"><span class="rdoc-ic">${ic("info", 22)}</span><h3>Application required</h3><p>${message}</p><p class="meta">This prevents information from another applicant or listing being added to the lease.</p><div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button>${action}</div></div>`;
+  const waiting = name === "Jason Smith" && S.docs.app === "Awaiting completion";
+  const action =
+    name === "Jason Smith" && S.docs.app === "Not sent"
+      ? '<button class="btn bp" data-a="sendapp">Send application form</button>'
+      : "";
+  return `<div class="blocked-lease"><span class="rdoc-ic">${ic("info", 22)}</span><h3>Application required</h3><p>${message}</p>${waiting ? "<p>The application form has been sent. Jason hasn't completed it yet.</p>" : ""}<p class="meta">This prevents information from another applicant or listing being added to the lease.</p><div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button>${action}</div></div>`;
 }
 const leaseDuration = (months) => leaseTag(+months);
+// The application form Priya sent you (the renter). You fill it out; afterwards it's read-only.
+const MYAPP_FIELDS = [
+  ["name", "Full name", true],
+  ["job", "Occupation", true],
+  ["move", "Preferred move-in date", true],
+  ["income", "Income range", true],
+  ["people", "People moving in", true],
+  ["pets", "Pets", false],
+];
+function myAppModal(m) {
+  const a = S.myApp,
+    head = `<div class="app-head"><span class="rdoc-ic">${ic(a ? "check" : "doc", 22)}</span><div><h3>${a ? "Your application" : "Rental application from Priya Patel"}</h3><p>Marketplace Rental Application</p></div><span class="app-state ${a ? "done" : "wait"}">${a ? "Completed" : "Waiting for you"}</span></div>`,
+    title = `<div class="app-sheet-title">${ic("doc", 30)}<span><b>Marketplace Rental Application</b><small>For ${esc(byId("a1").title)} · ${esc(byId("a1").addr)}</small></span></div>`;
+  if (a)
+    return `${head}<div class="app-sheet">${title}<dl class="kv app-kv">${MYAPP_FIELDS.map(([k, l]) => `<dt>${l}</dt><dd>${esc(a[k] || "None")}</dd>`).join("")}<dt>Submitted</dt><dd>${esc(a.date)}</dd></dl></div><div class="mfoot"><button class="btn bp" data-a="closem">Done</button></div>`;
+  const v = m.v || {},
+    e = m.err || {};
+  const fld = ([k, l, req]) =>
+    `<label class="fld ${e[k] ? "bad" : ""}"><span>${l}${req ? '<i class="req" aria-hidden="true">*</i>' : ""}</span><input id="ma_${k}" ${k === "people" ? 'type="number" min="1"' : ""} ${req ? 'aria-required="true"' : ""} autocomplete="off" value="${esc(v[k] || "")}">${e[k] ? `<div class="err">${e[k]}</div>` : ""}</label>`;
+  return `${head}<form data-a="myappform"><div class="app-sheet">${title}<p class="meta">Fields marked <i class="req">*</i> are required.</p><div class="app-fields">${MYAPP_FIELDS.map(fld).join("")}</div></div><div class="mfoot"><button type="button" class="btn bs" data-a="closem">Finish later</button><button class="btn bp">Submit application</button></div></form>`;
+}
+// A lease a landlord sent to you (the renter). You can read it and sign it.
+function myLeaseModal(m) {
+  const x = byId("a1"),
+    signed = S.myLease;
+  const sign = signed
+    ? `<p class="lease-sign">Tenant signature <span class="signed">${esc(signed.name)}</span></p><p class="meta">Signed ${esc(signed.date)}</p>`
+    : `<p class="lease-sign">Tenant signature <span>Awaiting your signature</span></p>`;
+  const form = signed
+    ? '<div class="mfoot"><button class="btn bp" data-a="closem">Done</button></div>'
+    : `<form data-a="signlease" class="sign-box"><label class="fld ${m.err ? "bad" : ""}"><span>Type your full name to sign<i class="req" aria-hidden="true">*</i></span><input id="sl_name" autocomplete="off" aria-required="true" value="${esc(m.name || "")}">${m.err ? `<div class="err">${m.err}</div>` : ""}</label><label class="chk"><input type="checkbox" id="sl_ok" ${m.ok ? "checked" : ""}> I have read the lease and agree to its terms.</label><div class="mfoot"><button type="button" class="btn bs" data-a="closem">Not now</button><button class="btn bp">Sign lease</button></div></form>`;
+  return `<div class="lease-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Lease from Priya Patel</h3><p>Residential Lease Agreement</p></div><span class="app-state ${signed ? "done" : "wait"}">${signed ? "Signed" : "Awaiting your signature"}</span></div><div class="lease-paper"><div class="lease-paper-title"><h2>Residential Lease Agreement</h2><span>Default Marketplace lease</span></div><p>This agreement is between the landlord <b>Priya Patel</b> and the tenant for the rental property at <b>${esc(x.addr + ", " + x.city)}</b>.</p><dl class="kv"><dt>Monthly rent</dt><dd>${money(x.price)}</dd><dt>Lease start</dt><dd>Jan 1</dd><dt>Lease duration</dt><dd>${esc(leaseDuration(x.lease))}</dd><dt>Utilities</dt><dd>Water included; tenant pays hydro and internet</dd></dl>${sign}</div>${form}`;
+}
 function leaseModal(m) {
   const l = S.lease,
     sent = m.sent || l.status === "Pending signature";
   if (m.preview) {
-    return `<div class="lease-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Lease preview</h3><p>${esc(l.templateName)}</p></div><span class="app-state ${sent ? "wait" : ""}">${sent ? "Pending signature" : "Simulated preview"}</span></div><div class="proto-note">${ic("info", 17)} Simulated lease preview — no PDF is generated and no electronic signature is collected.</div><div class="lease-paper"><div class="lease-paper-title"><h2>Residential Lease Agreement</h2><span>${esc(l.custom ? "Landlord-provided template" : "Default Marketplace lease")}</span></div><p>This agreement is between the landlord and <b>${esc(l.tenant)}</b> for the rental property at <b>${esc(l.address)}</b>.</p><dl class="kv"><dt>Monthly rent</dt><dd>${money(l.rent)}</dd><dt>Lease start</dt><dd>${esc(l.start)}</dd><dt>Lease duration</dt><dd>${esc(leaseDuration(l.duration))}</dd><dt>Application source</dt><dd>${esc(S.application.documentName || "Completed rental application")}</dd></dl><p class="lease-sign">Tenant signature <span>Pending</span></p></div><div class="mfoot">${sent ? '<button class="btn bp" data-a="closem">Done</button>' : '<button class="btn bs" data-a="leaseedit">Back to edit</button><button class="btn bp" data-a="confirmlease">Send Lease</button>'}</div>`;
+    return `<div class="lease-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Lease preview</h3><p>${esc(l.templateName)}</p></div><span class="app-state ${sent ? "wait" : ""}">${sent ? "Pending signature" : "Preview"}</span></div><div class="lease-paper"><div class="lease-paper-title"><h2>Residential Lease Agreement</h2><span>${esc(l.custom ? "Landlord-provided template" : "Default Marketplace lease")}</span></div><p>This agreement is between the landlord and <b>${esc(l.tenant)}</b> for the rental property at <b>${esc(l.address)}</b>.</p><dl class="kv"><dt>Monthly rent</dt><dd>${money(l.rent)}</dd><dt>Lease start</dt><dd>${esc(l.start)}</dd><dt>Lease duration</dt><dd>${esc(leaseDuration(l.duration))}</dd><dt>Application source</dt><dd>${esc(S.application.documentName || "Completed rental application")}</dd></dl><p class="lease-sign">Tenant signature <span>Pending</span></p></div><div class="mfoot">${sent ? '<button class="btn bp" data-a="closem">Done</button>' : '<button class="btn bs" data-a="leaseedit">Back to edit</button><button class="btn bp" data-a="confirmlease">Send Lease</button>'}</div>`;
   }
   return `<div class="lease-head"><span class="rdoc-ic">${ic("doc", 22)}</span><div><h3>Prepare lease agreement</h3><p>${esc(l.templateName)}</p></div><span class="app-state">Draft</span></div><div class="lease-source"><span>${ic("check", 17)} Applicant information populated from ${esc(S.application.documentName || "the completed rental application")}</span><small>${l.custom ? "Using landlord-provided lease template" : "Using default Marketplace lease agreement"}</small></div><div class="app-sheet lease-form"><div class="app-sheet-title">${ic("doc", 30)}<span><b>${esc(l.templateName)}</b><small>${l.custom ? "Landlord-provided template" : "Default Marketplace lease"}</small></span></div><div class="app-fields"><label class="fld"><span>Tenant name</span><input data-a="leasefield" data-k="tenant" value="${esc(l.tenant)}" required></label><label class="fld"><span>Property address</span><input data-a="leasefield" data-k="address" value="${esc(l.address)}" required></label><label class="fld"><span>Monthly rent ($)</span><input data-a="leasefield" data-k="rent" type="number" min="1" value="${esc(l.rent)}" required></label><label class="fld"><span>Lease start date</span><input data-a="leasefield" data-k="start" value="${esc(l.start)}" required></label><label class="fld"><span>Lease duration</span><select data-a="leasefield" data-k="duration">${LEASES.map(([v, label]) => `<option value="${v}" ${+l.duration === v ? "selected" : ""}>${label}</option>`).join("")}</select></label></div></div><div class="mfoot"><button class="btn bs" data-a="closem">Cancel</button><button class="btn bs" data-a="leasepreview">Preview</button><button class="btn bp" data-a="confirmlease">Send Lease</button></div>`;
 }
@@ -137,9 +176,11 @@ function modal() {
   if (m.k === "application") b = applicationModal();
   if (m.k === "leaseblocked") b = leaseBlockedModal(m);
   if (m.k === "leaseprep") b = leaseModal(m);
+  if (m.k === "mylease") b = myLeaseModal(m);
+  if (m.k === "myapp") b = myAppModal(m);
   if (m.k === "docpreview") {
     const d = S.nl && S.nl[m.doc];
-    b = `<div class="doc-preview"><div class="doc-preview-page">${ic("doc", 58)}<b>${esc(d ? d.name : "Document")}</b><small>Simulated document preview</small><span>File contents are not stored in this HCI prototype.</span></div><p class="meta">This preview represents how a landlord could verify the selected document before publishing.</p><button class="btn bp" data-a="closem">Done</button></div>`;
+    b = `<div class="doc-preview"><div class="doc-preview-page">${ic("doc", 58)}<b>${esc(d ? d.name : "Document")}</b><small>Document preview</small></div><p class="meta">Check that this is the right document before publishing.</p><button class="btn bp" data-a="closem">Done</button></div>`;
   }
-  return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : ["application", "leaseprep"].includes(m.k) ? "application" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
+  return `<div class="scrim" data-a="scrim"><div class="modal ${m.k === "loc" ? "loc" : ["application", "leaseprep", "mylease", "myapp"].includes(m.k) ? "application" : ""}" role="dialog" aria-modal="true"${m.k === "loc" ? ' aria-label="Change location"' : ""}><button class="xbtn" data-a="closem" aria-label="Close">${ic("x")}</button>${b}</div></div>`;
 }
