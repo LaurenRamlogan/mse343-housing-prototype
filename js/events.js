@@ -485,6 +485,10 @@ function onClick(e) {
     case "goverify":
       go("privacy");
       break;
+    case "hideunv":
+      S.unvHidden = true; // hidden for this visit; it comes back after a reload
+      render();
+      break;
     case "snap":
       S.face = "scan";
       render();

@@ -66,10 +66,14 @@ svg.i {
   stroke-linejoin: round;
   flex: none;
 }
-.top {
+/* Top bar and verify banner stick together; --hh is their combined height (set in router.js). */
+.hdr {
   position: sticky;
   top: 0;
   z-index: 30;
+}
+.top {
+  position: relative;
   height: 56px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
@@ -170,7 +174,7 @@ svg.i {
 }
 .wrap {
   display: flex;
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--hh, 56px));
 }
 .side {
   width: var(--side);
@@ -179,8 +183,8 @@ svg.i {
   padding: 12px 8px;
   box-shadow: 1px 0 2px rgba(0, 0, 0, 0.08);
   position: sticky;
-  top: 56px;
-  height: calc(100vh - 56px);
+  top: var(--hh, 56px);
+  height: calc(100vh - var(--hh, 56px));
   overflow: auto;
   /* Always leave room for a scrollbar so content width matches the Inbox list. */
   scrollbar-gutter: stable;
@@ -1645,15 +1649,15 @@ table.ct {
 .nl {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--hh, 56px));
 }
 .nlf {
   background: #fff;
   padding: 16px;
   overflow: auto;
-  height: calc(100vh - 56px);
+  height: calc(100vh - var(--hh, 56px));
   position: sticky;
-  top: 56px;
+  top: var(--hh, 56px);
   box-shadow: 1px 0 2px rgba(0, 0, 0, 0.08);
 }
 .nlf h2 {
@@ -1732,7 +1736,7 @@ table.ct {
   grid-template-columns: var(--side) minmax(0, 1fr) 300px;
   /* One row capped at the window height, so each column scrolls on its own. */
   grid-template-rows: minmax(0, 1fr);
-  height: calc(100vh - 56px);
+  height: calc(100vh - var(--hh, 56px));
 }
 .cl {
   background: #fff;
@@ -2875,14 +2879,90 @@ table.ct {
   font-size: 14px;
   text-align: center;
 }
+.unv {
+  position: relative;
+  padding-right: 48px;
+}
 .unv svg.i {
+  color: inherit; /* match the banner text */
+}
+.unv .unvx {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.unv .unvx:hover {
+  background: rgba(168, 16, 43, 0.1);
+}
+.req {
+  font-style: normal;
   color: var(--red);
+  margin-left: 2px;
+}
+/* Verified shield on a profile icon; scales with the icon's size. */
+.av {
+  position: relative;
+}
+.avbadge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 40%;
+  height: 40%;
+  min-width: 18px;
+  min-height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  /* Same colours as the "Verified" pill (.vtag). */
+  background: var(--blue2);
+  color: #0a5cdb;
+  display: grid;
+  place-items: center;
+}
+/* ic() sets a fixed 20px size inline, so override it to fit the badge. */
+.avbadge svg.i {
+  width: 80% !important;
+  height: 80% !important;
+  stroke-width: 2.4;
+}
+.clh h1 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ibback {
+  width: 34px;
+  height: 34px;
+  margin-left: -6px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ibback:hover {
+  background: var(--bg, #f0f2f5);
 }
 .unv button {
-  color: var(--red);
+  color: inherit;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+.unv button[data-a="goverify"] {
+  padding: 3px 8px;
+  margin: -3px -8px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.unv button[data-a="goverify"]:hover,
+.unv button[data-a="goverify"]:focus-visible {
+  background: rgba(168, 16, 43, 0.1);
 }
 .vtag {
   display: inline-flex;
@@ -2908,7 +2988,7 @@ table.ct {
 }
 .pcpage {
   background: #fff;
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--hh, 56px));
 }
 .pcw {
   max-width: 852px;

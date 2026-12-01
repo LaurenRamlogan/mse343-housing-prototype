@@ -19,7 +19,8 @@ function render() {
       published: vPublished,
       inbox: vInbox,
     }[S.view]();
-  document.getElementById("app").innerHTML = topbar() + unverifiedBanner() + body;
+  document.getElementById("app").innerHTML = `<div class="hdr">${topbar()}${unverifiedBanner()}</div>` + body;
+  setHeaderHeight();
   document.getElementById("layer").innerHTML = overlay() + modal() + '<div id="toastbox"></div>';
   document.body.style.overflow = S.overlay || S.modal ? "hidden" : "";
   if (S.modal && S.modal.k === "loc") locMount(); // start the street map in the location popup
@@ -35,6 +36,12 @@ function render() {
   const ms = document.getElementById("msgs") || document.getElementById("tms");
   if (ms) ms.scrollTop = ms.scrollHeight;
 }
+// Pages size their sticky columns to the space below the header (top bar plus the verify banner).
+function setHeaderHeight() {
+  const h = document.querySelector(".hdr");
+  if (h) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px");
+}
+window.addEventListener("resize", setHeaderHeight);
 function go(v) {
   // Coming back from the comparison table keeps the current selection.
   if (v === "select" && S.view !== "compare") S.sel = [];
