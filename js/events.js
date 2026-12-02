@@ -471,6 +471,14 @@ function onClick(e) {
       toast("Restored " + u.c.name + ".");
       break;
     }
+    case "fakeid":
+      // Simulated in this prototype: no file is chosen or uploaded.
+      if (!S.verify.id) {
+        S.verify.id = "drivers-licence.jpg";
+        S.vErr.id = "";
+        render();
+      }
+      break;
     case "selall": {
       const all = collItems(coll(S.cmpColl)).map((x) => x.id);
       S.sel = S.sel.length === all.length ? [] : all;
@@ -829,12 +837,6 @@ function onInput(e) {
       S.vErr[t.dataset.k] = "";
       render();
     }
-  } else if (a === "idfile") {
-    if (t.files[0]) {
-      S.verify.id = t.files[0].name;
-      S.vErr.id = "";
-      render();
-    }
   } else if (a === "rentaldoc") {
     if (t.files[0]) {
       const f = t.files[0];
@@ -1044,9 +1046,6 @@ app.addEventListener("keydown", (e) => {
   }
   if (e.key === "Enter" && e.target.classList.contains("pcard")) {
     e.target.click();
-  }
-  if (e.key === "Enter" && e.target.classList.contains("upl")) {
-    e.target.querySelector("input").click();
   }
 });
 document.addEventListener("keydown", (e) => {
