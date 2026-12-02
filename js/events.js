@@ -593,7 +593,8 @@ function onClick(e) {
             photo: true,
             type: x.type,
             price: String(x.price),
-            beds: String(x.beds),
+            beds: String(Math.min(x.beds, 4)),
+            baths: String(Math.min(x.baths, 4)),
             bathType: x.privateBath ? "Private" : "Shared",
             furnished: x.furnished,
             addr: x.addr,
@@ -1023,6 +1024,8 @@ function onSubmit(e) {
     if (!n.photo) er.photo = "Add at least one photo.";
     if (!n.type) er.type = "Choose a home type.";
     if (!(+n.price > 0)) er.price = "Enter a monthly price.";
+    if (!n.beds) er.beds = "Choose the number of bedrooms.";
+    if (!n.baths) er.baths = "Choose the number of bathrooms.";
     if (!n.bathType) er.bathType = "Choose a bathroom type.";
     if (!n.addr.trim()) er.addr = "Enter the street address.";
     S.nlErr = er;

@@ -32,7 +32,7 @@ function sidebar() {
   const it = [
     ["home", "store", "Browse All"],
     ["dev", "bell", "Notifications"],
-    ["inbox", "inbox", "Inbox"],
+    ["inbox", "msg", "Messaging Inbox"],
     ["saved", "bookmark", "Saved Listings"],
     ["select", "compare", "Compare Listings"],
     ["dev", "shield", "Marketplace Status"],
@@ -66,7 +66,7 @@ function mobnav() {
     ["saved", "Saved"],
     ["select", "Compare"],
     ["my", "My Listings"],
-    ["inbox", "Inbox"],
+    ["inbox", "Messaging Inbox"],
   ]
     .map(
       ([v, t]) =>

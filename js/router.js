@@ -23,7 +23,6 @@ function render() {
   setHeaderHeight();
   document.getElementById("layer").innerHTML = overlay() + modal() + '<div id="toastbox"></div>';
   document.body.style.overflow = S.overlay || S.modal ? "hidden" : "";
-  if (S.modal && S.modal.k === "loc") locMount(); // start the street map in the location popup
   if (fid) {
     const el = document.getElementById(fid);
     if (el) {

@@ -122,7 +122,7 @@ function vCompare() {
           label: "Beds / Baths",
           icon: "bed",
           format: (x) => `
-            <span>${esc(x.beds)} bed, ${esc(x.baths)} bath</span>
+            <span>${x.beds ? esc(x.beds) + " bed" : "Studio"}, ${esc(x.baths)} bath</span>
           `
         },
         {
