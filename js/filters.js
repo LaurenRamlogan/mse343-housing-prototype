@@ -64,8 +64,9 @@ function results(loc = S.loc, ri = S.ri) {
   r = r.filter((x) => matchQ(x, S.applied));
   if (f.min !== "") r = r.filter((x) => x.price >= +f.min);
   if (f.max !== "") r = r.filter((x) => x.price <= +f.max);
-  if (f.beds) r = r.filter((x) => x.beds >= f.beds);
-  if (f.baths) r = r.filter((x) => x.baths >= f.baths);
+  // Exact counts: 2 bedrooms means exactly 2, not 2 or more.
+  if (f.beds) r = r.filter((x) => x.beds === f.beds);
+  if (f.baths) r = r.filter((x) => x.baths === f.baths);
   // One lease length: exact match. Several: a listing matching any of them.
   if (f.lease.length) r = r.filter((x) => f.lease.some((v) => leaseFits(x, v)));
   if (f.furnYes && !f.furnNo) r = r.filter((x) => x.furnished);
@@ -86,8 +87,8 @@ function chipsF(f) {
       "price",
       `${f.min !== "" ? money(f.min) : "Any"} to ${f.max !== "" ? money(f.max) : "Any"}`,
     ]);
-  if (f.beds) c.push(["beds", f.beds + "+ beds"]);
-  if (f.baths) c.push(["baths", f.baths + "+ baths"]);
+  if (f.beds) c.push(["beds", f.beds + (f.beds === 1 ? " bed" : " beds")]);
+  if (f.baths) c.push(["baths", f.baths + (f.baths === 1 ? " bath" : " baths")]);
   if (f.lease.length) c.push(["lease", "Lease: " + f.lease.map(leaseLab).join(", ")]);
   if (f.furnYes !== f.furnNo) c.push(["furn", f.furnYes ? "Furnished" : "Unfurnished"]);
   if (f.sort !== "relevance")

@@ -234,13 +234,17 @@ function collPrefs(c) {
     });
   return ps;
 }
+// Labels for exact bedroom and bathroom counts, e.g. "2 bedrooms", "1 bathroom", "Studio".
+const bedsLab = (n) => (n === 0 ? "Studio" : n + (n === 1 ? " bedroom" : " bedrooms"));
+const bathsLab = (n) => n + (n === 1 ? " bathroom" : " bathrooms");
 // How to check a listing against a preference you added or that came from AI search.
 // v holds the number or city; older saved budgets only have it in the label.
 function addedTest(a) {
   const k = a.t.slice(2),
     v = a.v !== undefined ? a.v : +a.label.replace(/[^0-9]/g, "");
   if (k === "budget") return (x) => x.price <= v;
-  if (k === "beds") return (x) => x.beds >= v;
+  if (k === "beds") return (x) => x.beds === v; // exact count
+  if (k === "baths") return (x) => x.baths === v;
   if (k === "city") return (x) => x.city === v;
   if (k === "km") return (x) => x.dist <= v;
   if (k === "lease") return (x) => leaseFits(x, v);
@@ -258,7 +262,6 @@ function prefSrc(p) {
 }
 // Preferences you can add yourself (besides a budget and free text).
 const ADD_OPTS = [
-  ["near", "Within 2 km of campus"],
   ["laundry", "In-unit laundry"],
   ["furnished", "Furnished"],
   ["parking", "Parking"],
