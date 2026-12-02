@@ -16,8 +16,9 @@ const COLORS = [
   "#c44569",
 ];
 // Profile icon with initials. Verified users get a shield badge in the corner, wherever the icon shows.
+// Your own picture ("You") is the same person icon as the Profile button in the top bar.
 const avatar = (name, i) =>
-  `<span class="av" style="background:${COLORS[i % COLORS.length]}">${esc(
+  `<span class="av${name === "You" ? " me" : ""}" ${name === "You" ? 'role="img" aria-label="You"' : `style="background:${COLORS[i % COLORS.length]}"`}>${name === "You" ? ic("user") : esc(
     name
       .split(" ")
       .map((w) => w[0])
