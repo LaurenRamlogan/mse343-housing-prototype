@@ -29,12 +29,16 @@ function parseNeeds(text) {
       break;
     }
   }
+  // Bedroom and bathroom counts are exact: "2 bed" means exactly 2.
   let m = t.match(/(\d)\s*\+?\s*-?\s*(?:bed|bedroom|br\b|bdrm)/);
-  if (m) add("beds", `${m[1]}+ bedrooms`, +m[1]);
+  if (m) add("beds", bedsLab(+m[1]), +m[1]);
+  else if (/\bstudio\b/.test(t)) add("beds", bedsLab(0), 0);
+  m = t.match(/(\d)\s*\+?\s*-?\s*(?:bath|bathroom|washroom|ba\b)/);
+  if (m) add("baths", bathsLab(+m[1]), +m[1]);
   m = t.match(/(?:within|under|less than|max(?:imum)?)\s*(\d+(?:\.\d+)?)\s*km/);
   if (m) add("km", `Within ${+m[1]} km of campus`, +m[1]);
   else if (/(near|close to|walking distance|walk to|next to|by)\s*(the\s*)?(campus|uw|university|school|laurier|wlu)/.test(t))
-    add("near", ADD_OPTS.find((o) => o[0] === "near")[1]);
+    add("near", "Within 2 km of campus");
   m = t.match(/\bin (waterloo|kitchener|cambridge|toronto)\b/);
   if (m) {
     const city = m[1][0].toUpperCase() + m[1].slice(1);
@@ -60,7 +64,7 @@ function parseNeeds(text) {
 function aiApply(c, text) {
   const added = [];
   parseNeeds(text).forEach((a) => {
-    const single = ["m:budget", "m:beds", "m:city", "m:km", "m:lease"].includes(a.t);
+    const single = ["m:budget", "m:beds", "m:baths", "m:city", "m:km", "m:lease"].includes(a.t);
     if (single) c.added = c.added.filter((x) => x.t !== a.t);
     else if (c.added.some((x) => x.t === a.t && x.src === "search")) return;
     c.added.push(Object.assign({ src: "search" }, a));

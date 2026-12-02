@@ -110,7 +110,7 @@ function parseReqs(t) {
     });
   }
 
-  // Extract minimum number of bedrooms.
+  // Extract the number of bedrooms. Counts are exact: "2 bedrooms" means exactly 2.
   const beds = t.match(
     /(\d+)\s*(?:\+\s*)?(?:bedrooms?|beds?|br)\b/
   );
@@ -120,8 +120,21 @@ function parseReqs(t) {
 
     r.push({
       k: "beds",
-      lab: n + "+ bedrooms",
-      t: (x) => x.beds >= n
+      lab: bedsLab(n),
+      t: (x) => x.beds === n
+    });
+  }
+
+  // Extract the number of bathrooms (exact, like bedrooms).
+  const baths = t.match(/(\d+)\s*(?:\+\s*)?(?:bathrooms?|baths?|washrooms?)\b/);
+
+  if (baths) {
+    const n = Number(baths[1]);
+
+    r.push({
+      k: "baths",
+      lab: bathsLab(n),
+      t: (x) => x.baths === n
     });
   }
 
@@ -536,7 +549,7 @@ function reply(t) {
 
   // Explicit personal criteria take priority.
   if (reqs.some((q) =>
-      ["budget", "beds", "lease", "distance"].includes(q.k))) {
+      ["budget", "beds", "baths", "lease", "distance"].includes(q.k))) {
     S.awaitReqs = false;
     return recommend(reqs);
   }
