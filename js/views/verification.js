@@ -20,7 +20,7 @@ function vPrivacy() {
     ["data", "Your data settings on Marketplace"],
     ["secure", "How to keep your account secure"],
   ];
-  return `<div class="pcpage"><div class="pcw"><h1>Privacy Checkup</h1><p class="pcsub">We'll guide you through some settings so you can make the right choices for your account. What topic do you want to start with?</p><div class="pcg">${verify}${topic(t[0])}<span class="pcg-gap" aria-hidden="true"></span>${t.slice(1).map(topic).join("")}</div><p class="pcfoot">You can check more privacy settings on Marketplace Housing in <button data-a="dev" data-w="Settings">Settings</button></p></div></div>`;
+  return `<div class="pcpage"><div class="pcw"><h1>Privacy Checkup</h1><p class="pcsub">We'll guide you through some settings so you can make the right choices for your account. What topic do you want to start with?</p><div class="pcg">${verify}${topic(t[0])}<span class="pcg-gap" aria-hidden="true"></span>${t.slice(1).map(topic).join("")}</div><p class="pcfoot">You can check more privacy settings on SEEK Housing in <button data-a="dev" data-w="Settings">Settings</button></p></div></div>`;
 }
 function vVerify() {
   const v = S.verify,

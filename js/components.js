@@ -16,7 +16,7 @@ function topbar() {
     ["store", "Marketplace"],
     ["group", "Groups"],
   ];
-  return `<header class="top"><button class="logo" data-a="go" data-v="home" aria-label="Marketplace Housing home"><b class="lg ${LOGO ? "has" : ""}">${ic("home", 22)}${LOGO ? '<img src="assets/img/logo.png" alt="">' : ""}</b><span>Housing<small>MSE 343 prototype</small></span></button>
+  return `<header class="top"><button class="logo" data-a="go" data-v="home" aria-label="SEEK Housing home"><b class="lg ${LOGO ? "has" : ""}">${ic("home", 22)}${LOGO ? '<img src="assets/img/logo.png" alt="">' : ""}</b><span>SEEK Housing<small>MSE 343 prototype</small></span></button>
  <nav class="nav" aria-label="Main">${navs.map(([n, t]) => `<button class="${n === "store" ? "on" : ""}" aria-label="${t}" data-a="${n === "store" ? "go" : "dev"}" data-v="home" data-w="${t}">${ic(n, 26)}</button>`).join("")}</nav>
  <div class="rt"><button class="circ" aria-label="Menu" data-a="dev" data-w="Menu">${ic("grid")}</button><button class="circ" aria-label="Messages" data-a="go" data-v="inbox">${ic("msg")}${S.inboxRead ? "" : '<span class="badge">1</span>'}</button><button class="circ" aria-label="Notifications" data-a="dev" data-w="Notifications">${ic("bell")}</button><button class="circ" aria-label="Profile" data-a="go" data-v="privacy">${ic("user")}</button></div></header>`;
 }
